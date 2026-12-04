@@ -8,6 +8,7 @@ import {
 import {
   BucketItem,
   CategoryDefinition,
+  PLAN_TYPES,
   PlanType,
   RecurrenceType,
   WishStep,
@@ -228,14 +229,17 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       setPrepDraft('');
     } else {
       // New item defaults
-      const initialCat = defaultCategoryId && defaultCategoryId !== 'all' ? defaultCategoryId : 'go';
+      // A draft (e.g. from Siri) may name its category and type; otherwise the tab's pick, then Go
+      const draftCat = draft?.categoryId && categories.some((c) => c.id === draft.categoryId) ? draft.categoryId : undefined;
+      const initialCat = draftCat ?? (defaultCategoryId && defaultCategoryId !== 'all' ? defaultCategoryId : 'go');
+      const initialType: PlanType = draft?.type && PLAN_TYPES.includes(draft.type) ? draft.type : 'plan';
       setCategoryId(initialCat);
-      setType('plan');
+      setType(initialType);
       setTitle(draft?.title || '');
       setDescription(draft?.description || '');
       setUntilChoice('someday');
       setTargetDate('');
-      const reminderDefault = REMINDER_DEFAULTS[initialCat];
+      const reminderDefault = requiredRecurrence(initialCat, initialType);
       const defaultDate = reminderDefault ? nextReminderDate(reminderDefault, readReminderParts('')) : '';
       setEnableReminder(Boolean(reminderDefault));
       setReminderDate(defaultDate);

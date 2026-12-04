@@ -18,6 +18,10 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		AC5E00000000000000000004 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000001 /* MainViewController.swift */; };
 		AC5E00000000000000000005 /* ShareInboxPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000002 /* ShareInboxPlugin.swift */; };
+		AC5E00000000000000000045 /* SiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000044 /* SiriIntents.swift */; };
+		AC5E00000000000000000047 /* SiriInboxPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000046 /* SiriInboxPlugin.swift */; };
+		AC5E00000000000000000049 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000048 /* Localizable.xcstrings */; };
+		AC5E0000000000000000004B /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AC5E0000000000000000004A /* AppShortcuts.xcstrings */; };
 		AC5E00000000000000000015 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000011 /* ShareViewController.swift */; };
 		AC5E00000000000000000016 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000014 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -60,6 +64,10 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		AC5E00000000000000000001 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		AC5E00000000000000000002 /* ShareInboxPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInboxPlugin.swift; sourceTree = "<group>"; };
+		AC5E00000000000000000044 /* SiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriIntents.swift; sourceTree = "<group>"; };
+		AC5E00000000000000000046 /* SiriInboxPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriInboxPlugin.swift; sourceTree = "<group>"; };
+		AC5E00000000000000000048 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		AC5E0000000000000000004A /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		AC5E00000000000000000003 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		AC5E00000000000000000011 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		AC5E00000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -111,6 +119,10 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				AC5E00000000000000000001 /* MainViewController.swift */,
 				AC5E00000000000000000002 /* ShareInboxPlugin.swift */,
+				AC5E00000000000000000044 /* SiriIntents.swift */,
+				AC5E00000000000000000046 /* SiriInboxPlugin.swift */,
+				AC5E00000000000000000048 /* Localizable.xcstrings */,
+				AC5E0000000000000000004A /* AppShortcuts.xcstrings */,
 				AC5E00000000000000000003 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -203,6 +215,9 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				es,
+				tr,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -229,6 +244,8 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				AC5E00000000000000000049 /* Localizable.xcstrings in Resources */,
+				AC5E0000000000000000004B /* AppShortcuts.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,6 +267,8 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				AC5E00000000000000000004 /* MainViewController.swift in Sources */,
 				AC5E00000000000000000005 /* ShareInboxPlugin.swift in Sources */,
+				AC5E00000000000000000045 /* SiriIntents.swift in Sources */,
+				AC5E00000000000000000047 /* SiriInboxPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -415,7 +434,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.7.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -439,7 +458,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -462,7 +481,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -487,7 +506,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

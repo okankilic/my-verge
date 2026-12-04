@@ -44,6 +44,7 @@ import { saveAttachment, deleteAttachmentBlobs } from './services/attachments';
 import { syncNativeReminders, onReminderTapped } from './services/reminderScheduler';
 import { isNative, applyNativeTheme } from './services/platform';
 import { onSharedContent, toDraft } from './services/shareInbox';
+import { VoiceCommand, notifyPlansChanged, onVoiceCommand } from './services/siri';
 import { notify } from './services/dialogs';
 import { photoKey } from './utils/photoKey';
 import { newStep, stepProgress, toggleStep } from './utils/steps';
@@ -197,7 +198,8 @@ export default function App() {
   // Persist items and hand reminders to the OS (native only)
   useEffect(() => {
     if (!isHydrated) return;
-    saveBucketItems(items);
+    // Siri reads the saved file, so it hears about new titles once the write has landed
+    saveBucketItems(items).then(notifyPlansChanged);
     syncNativeReminders(items);
     // The OS notification text is fixed when scheduled, so a language change re-schedules too
   }, [items, isHydrated, locale]);
@@ -212,24 +214,39 @@ export default function App() {
     setTappedItemId(null);
   }, [tappedItemId, items, isHydrated]);
 
-  // Links, text and photos shared from other apps open the New wish form prefilled (native only).
-  // They queue while the form is open, so a share never wipes what's being typed.
-  const [shareDraft, setShareDraft] = useState<Partial<BucketItem> | null>(null);
-  const [queuedShares, setQueuedShares] = useState<Partial<BucketItem>[]>([]);
+  // Links, text and photos shared from other apps, and plans added through Siri, open the New wish form
+  // prefilled (native only). They queue while the form is open, so a draft never wipes what's being typed.
+  const [formDraft, setFormDraft] = useState<Partial<BucketItem> | null>(null);
+  const [queuedDrafts, setQueuedDrafts] = useState<Partial<BucketItem>[]>([]);
   useEffect(
     () =>
       onSharedContent((payload) => {
-        toDraft(payload).then((draft) => setQueuedShares((prev) => [...prev, draft]));
+        toDraft(payload).then((draft) => setQueuedDrafts((prev) => [...prev, draft]));
       }),
     []
   );
   useEffect(() => {
-    if (!isHydrated || isFormOpen || queuedShares.length === 0) return;
+    if (!isHydrated || isFormOpen || queuedDrafts.length === 0) return;
     setEditingItem(null);
-    setShareDraft(queuedShares[0]);
-    setQueuedShares((prev) => prev.slice(1));
+    setFormDraft(queuedDrafts[0]);
+    setQueuedDrafts((prev) => prev.slice(1));
     setIsFormOpen(true);
-  }, [queuedShares, isFormOpen, isHydrated]);
+  }, [queuedDrafts, isFormOpen, isHydrated]);
+
+  // Siri (iOS): Add opens the form with a draft; Start and Finish wait for hydration, then run below
+  const [pendingVoice, setPendingVoice] = useState<VoiceCommand[]>([]);
+  useEffect(
+    () =>
+      onVoiceCommand((command) => {
+        if (command.action === 'add') {
+          const { title, categoryId, type } = command;
+          setQueuedDrafts((prev) => [...prev, { title, categoryId, type }]);
+        } else {
+          setPendingVoice((prev) => [...prev, command]);
+        }
+      }),
+    []
+  );
 
   // Persist categories
   useEffect(() => {
@@ -425,6 +442,21 @@ export default function App() {
       setViewingItem((prev) => (prev ? { ...prev, startedAt, updatedAt: nowIso } : prev));
     }
   };
+
+  // Siri already asked to confirm, so Start and Finish run as soon as the journal is loaded
+  useEffect(() => {
+    if (!isHydrated || pendingVoice.length === 0) return;
+    const [command, ...rest] = pendingVoice;
+    setPendingVoice(rest);
+    if (command.action === 'add') return;
+    const item = items.find((i) => i.id === command.id);
+    if (!item) {
+      notify(t('siri.missing'), 'info');
+      return;
+    }
+    if (command.action === 'start') handleStart(item);
+    else handleToggleComplete(item);
+  }, [pendingVoice, items, isHydrated]);
 
   // Applies a change to one of an item's checklists (steps or prep), working from the latest copy so quick taps don't undo each other
   const updateSteps = (id: string, change: (steps: WishStep[]) => WishStep[], list: StepListKey = 'steps') => {
@@ -992,12 +1024,12 @@ export default function App() {
         onClose={() => {
           setIsFormOpen(false);
           setEditingItem(null);
-          setShareDraft(null);
+          setFormDraft(null);
         }}
         onSave={handleSaveItem}
         categories={categories}
         editingItem={editingItem}
-        draft={shareDraft}
+        draft={formDraft}
         defaultCategoryId={selectedCategoryId}
         defaultCurrency={defaultCurrency}
       />

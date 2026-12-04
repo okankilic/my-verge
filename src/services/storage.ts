@@ -58,12 +58,14 @@ async function writeKey(key: string, value: string): Promise<void> {
 // Writes to the same key run one after another, so a slow write never lands after a newer one
 const writeQueues = new Map<string, Promise<void>>();
 
-function queueWrite(key: string, value: string, label: string): void {
+// Resolves once this write (and every earlier one for the key) has finished; it never rejects
+function queueWrite(key: string, value: string, label: string): Promise<void> {
   const previous = writeQueues.get(key) ?? Promise.resolve();
   const next = previous
     .then(() => writeKey(key, value))
     .catch((err) => console.error(`Failed to save ${label} to storage:`, err));
   writeQueues.set(key, next);
+  return next;
 }
 
 export interface LoadedList<T> {
@@ -208,8 +210,8 @@ function isRecord(value: unknown): boolean {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function saveBucketItems(items: BucketItem[]): void {
-  queueWrite(ITEMS_STORAGE_KEY, JSON.stringify(items), 'bucket items');
+export function saveBucketItems(items: BucketItem[]): Promise<void> {
+  return queueWrite(ITEMS_STORAGE_KEY, JSON.stringify(items), 'bucket items');
 }
 
 // Older data stored the label in `name` (sometimes as "Want to X"); fold it into `verb`.

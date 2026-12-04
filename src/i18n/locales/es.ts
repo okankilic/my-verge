@@ -52,6 +52,7 @@ export const es: Catalog = {
   "toast.keptCopy": "Tus planes guardados no se pudieron abrir, así que por ahora empiezas de cero. Hay una copia a salvo en este dispositivo.",
   "toast.addedPlans": "¡Añadido a tus Planes!",
   "toast.didIt": "¡Lo lograste: «{title}»!",
+  "siri.missing": "Ese plan ya no está. ¿Eliges otro?",
   "toast.started": "«{title}» está en Ahora. ¡Disfrútalo!",
   "toast.stepRemoved": "Quitaste «{title}».",
   "toast.expenseLogged": "{amount} anotado en «{title}».",

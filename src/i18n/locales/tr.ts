@@ -54,6 +54,7 @@ export const tr: Catalog = {
   "toast.keptCopy": "Kayıtlı planların açılamadı, bu yüzden şimdilik sıfırdan başlıyorsun. Bir kopyası bu cihazda güvende.",
   "toast.addedPlans": "Planlarına eklendi!",
   "toast.didIt": "Başardın: \"{title}\"!",
+  "siri.missing": "Bu plan artık yok. Başka birini seçer misin?",
   "toast.started": "\"{title}\" artık Şimdi'de. Keyfini çıkar!",
   "toast.stepRemoved": "Kaldırıldı: \"{title}\".",
   "toast.expenseLogged": "\"{title}\" için {amount} kaydedildi.",

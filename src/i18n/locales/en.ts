@@ -60,6 +60,7 @@ export const en = {
   "toast.keptCopy": "Your saved plans couldn't be opened, so you're starting fresh for now. A copy is kept safe on this device.",
   "toast.addedPlans": "Added to your Plans!",
   "toast.didIt": "You did it: \"{title}\"!",
+  "siri.missing": "That plan isn't here anymore. Pick another?",
   "toast.started": "\"{title}\" is on Now. Enjoy!",
   "toast.stepRemoved": "Removed \"{title}\".",
   "toast.expenseLogged": "Logged {amount} on \"{title}\".",

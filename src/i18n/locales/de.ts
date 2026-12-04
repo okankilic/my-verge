@@ -52,6 +52,7 @@ export const de: Catalog = {
   "toast.keptCopy": "Deine gespeicherten Pläne ließen sich nicht öffnen, deshalb startest du vorerst neu. Eine Kopie ist sicher auf diesem Gerät abgelegt.",
   "toast.addedPlans": "Zu deinen Plänen hinzugefügt!",
   "toast.didIt": "Geschafft: „{title}“!",
+  "siri.missing": "Diesen Plan gibt es nicht mehr. Magst du einen anderen wählen?",
   "toast.started": "„{title}“ ist jetzt unter Jetzt. Viel Freude!",
   "toast.stepRemoved": "„{title}“ entfernt.",
   "toast.expenseLogged": "{amount} für „{title}“ eingetragen.",

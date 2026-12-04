@@ -1,0 +1,83 @@
+# Siri voice control
+
+Wishcrumbs can add, start and finish plans by voice through Siri on iOS 16 and later. This is the readable copy of how it works; `CLAUDE.md` points here, so keep the two in sync.
+
+## What you can say
+
+Every phrase names the app. Siri asks for whatever the phrase leaves out, and each command opens the app.
+
+| You say (English) | Siri asks | Then the app |
+| --- | --- | --- |
+| "Add a plan in Wishcrumbs" / "New Wishcrumbs plan" | "What's the plan?" | opens the New plan form with the title filled in; you check it and tap Save |
+| "Add a task in Wishcrumbs" / "Add a routine in Wishcrumbs" | "What's the plan?" | the same, with the form on Task or Routine (a routine starts with its Daily reminder, or its verb's own default) |
+| "Add a plan to Read in Wishcrumbs" (any verb) | "What's the plan?" | the same, with the form on that verb (Pay and Remember start with their Monthly and Yearly reminders) |
+| "Start a plan in Wishcrumbs" / "Start *plan* in Wishcrumbs" | which plan (unstarted plans only), then "Start "*plan*"?" | starts it: switches to Now and highlights it |
+| "Mark a plan as done in Wishcrumbs" / "Mark *plan* as done in Wishcrumbs" / "*plan* is done in Wishcrumbs" | which plan, then "Mark "*plan*" as done?" | marks it done: confetti, chime, then the reflection sheet |
+
+The same phrases in the other languages (from `ios/App/App/AppShortcuts.xcstrings`):
+
+| | German | Spanish | Turkish |
+| --- | --- | --- | --- |
+| Add | "Plan in Wishcrumbs hinzufügen", "Neuer Plan in Wishcrumbs", "Neuer Wishcrumbs Plan" | "Añadir un plan en Wishcrumbs", "Nuevo plan en Wishcrumbs", "Nuevo plan de Wishcrumbs" | "Wishcrumbs ile plan ekle", "Wishcrumbs ile yeni plan", "Yeni Wishcrumbs planı" |
+| Add a kind | "Aufgabe in Wishcrumbs hinzufügen" | "Añadir tarea en Wishcrumbs" | "Wishcrumbs ile yeni görev ekle" |
+| Add to a verb | "Plan zu Lesen in Wishcrumbs hinzufügen" | "Añadir un plan a Leer en Wishcrumbs" | "Wishcrumbs ile Oku planı ekle" |
+| Start | "Plan in Wishcrumbs starten", "*Plan* in Wishcrumbs starten" | "Empezar un plan en Wishcrumbs", "Empezar *plan* en Wishcrumbs" | "Wishcrumbs ile plan başlat", "Wishcrumbs ile başlat: *plan*" |
+| Done | "Plan in Wishcrumbs erledigen", "*Plan* in Wishcrumbs erledigen", "*Plan* ist in Wishcrumbs erledigt" | "Marcar un plan como hecho en Wishcrumbs", "Marcar *plan* como hecho en Wishcrumbs", "*plan* está hecho en Wishcrumbs" | "Wishcrumbs ile planı bitir", "Wishcrumbs ile bitti: *plan*", "Wishcrumbs ile *plan* bitti" |
+
+Verbs and kinds use the app's own names (de Lesen, Aufgabe; es Leer, Tarea; tr Oku, Görev). The Turkish phrases never attach a suffix to the app name or a plan title.
+
+If the plan is already started, Siri says "It's already on Now." If it's already done, Siri says "It's already done." If it was deleted, Siri says "That plan isn't here anymore. Pick another?" In each case nothing changes.
+
+## How it works
+
+1. **The intent runs in the app.** The intents are App Intents in the App target (not an extension), and each one sets `openAppWhenRun`. iOS opens Wishcrumbs and runs `perform()` in the app's own process.
+2. **Siri reads plans straight from storage.** `PlanStore` reads `Documents/wishcrumbs_bucket_items_v1.json`, the file `src/services/storage.ts` writes through `@capacitor/filesystem` (`Directory.Data` is the Documents folder on iOS). It reads only `id`, `title`, `status`, `startedAt`, `categoryId` and `type`, and skips entries it can't read. `PlanQuery` suggests every active plan in Journal order and matches spoken titles case- and accent-insensitively. Start narrows the list to unstarted plans (`StartablePlans`). Each plan shows its verb as the subtitle, plus Task or Routine.
+3. **Start and Done confirm in Siri.** `requestConfirmation` asks "Start "x"?" or "Mark "x" as done?", mirroring the app's inline confirms. Before asking, the intent re-reads the plan so a stale choice can't start a finished plan.
+4. **The command is handed over.** `perform()` pushes a command (`{action: "add", title, type, categoryId?}` or `{action: "start" | "finish", id}`) onto `SiriInbox`, an in-memory queue in `SiriInboxPlugin.swift`, and posts a notification. The plugin then fires `voiceCommand`.
+5. **The web app takes it.** `onVoiceCommand` in `src/services/siri.ts` drains the queue with `getPending` at mount and on every `voiceCommand`, so a cold launch still delivers the command. Unknown fields are dropped.
+6. **`App.tsx` acts.**
+   - **Add:** the draft `{ title, categoryId, type }` joins `queuedDrafts`, the queue shared drafts use. It opens `ItemFormDrawer` once hydrated and while the form is closed. The form takes the draft's category and type and fills in a required reminder through `requiredRecurrence`. Nothing is saved until you tap Save.
+   - **Start and Done:** the command waits in `pendingVoice` until hydration ends, then the plan is looked up by id and passed to `handleStart` or `handleToggleComplete`, just like a tap after the inline confirm. If the plan is gone, a toast says "That plan isn't here anymore. Pick another?"
+7. **Plan names stay fresh.** Once each items write lands, `notifyPlansChanged()` calls `WishcrumbsShortcuts.updateAppShortcutParameters()`, so phrases that name a plan know the current titles.
+
+## Files
+
+- `ios/App/App/SiriIntents.swift`: `PlanStore`, `PlanVerb` and `PlanKind` (`AppEnum`s), `PlanEntity`, `PlanQuery`, `StartablePlans`, the three intents (`AddPlanIntent`, `StartPlanIntent`, `FinishPlanIntent`) and the phrases (`WishcrumbsShortcuts`).
+- `ios/App/App/SiriInboxPlugin.swift`: the `SiriInbox` queue and the `SiriInbox` Capacitor plugin (`getPending`, `plansChanged`, `voiceCommand` event), registered in `MainViewController.swift`.
+- `ios/App/App/Localizable.xcstrings`: intent titles, descriptions, parameter prompts, dialogs, verb and kind names (de, es, tr; English is the key).
+- `ios/App/App/AppShortcuts.xcstrings`: the Siri phrases, several per language through string sets.
+- `src/services/siri.ts`: `onVoiceCommand` and `notifyPlansChanged` (inert unless running natively on iOS).
+- `src/App.tsx`: `queuedDrafts` / `formDraft` (shared with share-sheet drafts) and `pendingVoice`.
+- `src/components/ItemFormDrawer.tsx`: a new plan takes `draft.categoryId` and `draft.type` when present.
+
+## Setup
+
+Nothing to switch on. App Intents need no Siri entitlement, no extra target and no new provisioning profile, so the Apple Developer portal and `codemagic.yaml` stay as they are. Every Siri type is `@available(iOS 16.0, *)`. The app still targets iOS 15, where the shortcuts simply don't appear. iOS 16 reads only the English phrases, because it doesn't read phrases from `AppShortcuts.xcstrings` (iOS 17+). Dialogs and names from `Localizable.xcstrings` are translated on iOS 16 too. String catalogs need Xcode 15 or later; Codemagic uses `xcode: latest`.
+
+## Testing
+
+There's no local Mac, so test on a TestFlight build from Codemagic `ios-testflight`:
+
+1. Install the build and open Wishcrumbs once (iOS registers the phrases on first launch).
+2. In the Shortcuts app, Wishcrumbs lists Add a plan, Start a plan and Mark a plan as done.
+3. "Hey Siri, add a plan in Wishcrumbs": Siri asks for the title, then the form opens filled in.
+4. "Add a routine in Wishcrumbs": the form is on Routine with a Daily reminder. "Add a plan to Pay in Wishcrumbs": the form is on Pay with a Monthly reminder.
+5. "Start a plan in Wishcrumbs": Siri offers only unstarted plans and confirms, then the app lands on Now with the plan highlighted.
+6. "*plan* is done in Wishcrumbs": Siri confirms, then confetti and the reflection sheet.
+7. Close the app from the switcher and repeat steps 3 and 5: the command still runs once the journal has loaded.
+8. Set the device language to German, Spanish or Turkish and repeat with that language's phrases.
+
+## Extending
+
+- **Phrases:** add the English phrase in `WishcrumbsShortcuts` and its translations under the same key (`${applicationName}`, `${kind}`, `${category}`, `${plan}`) in `AppShortcuts.xcstrings`. Every phrase must contain the app name. An app can have at most 10 App Shortcuts (there are 3).
+- **Verbs and kinds:** `PlanVerb` must match `DEFAULT_CATEGORIES` (`src/data/categories.ts`) and `PlanKind` must match `PLAN_TYPES` (`src/types/index.ts`). Add their names to `Localizable.xcstrings` too, using the same words as `category.<id>.verb` and `type.<kind>` in `src/i18n/locales`.
+- **Copy:** Siri's dialogs follow the app's tone and wording rules: warm, "you", "done" for finishing, the title in quotes.
+- **Android:** Google Assistant App Actions aren't built. They'd need `shortcuts.xml` and a deep link into `MainActivity` handing the same commands to `siri.ts`.
+
+## Troubleshooting
+
+- **Siri doesn't know the phrases:** open the app once after installing or updating. Check Settings › Apps › Wishcrumbs › Siri, and switch it off and on to make Siri reload phrases.
+- **A plan named in a phrase isn't recognized:** the titles refresh after the app saves its plans (`plansChanged`). Open the app once, or use the general phrase ("Start a plan in Wishcrumbs") and pick from the list.
+- **Siri confirms after the app has opened:** every intent sets `openAppWhenRun`, so iOS may bring the app forward before the confirm and the "already on Now" lines. If that feels off on a device, move the checks and the confirm ahead of opening the app (iOS 17's `ForegroundContinuableIntent`), or drop the Siri confirm.
+- **Siri feels slow on a big journal:** `PlanStore` parses the whole items file, inline photos included, on each query. A slim index written next to it would fix this if it ever matters.
+- **Nothing happens after Siri confirms:** the command waits until the journal loads. If loading fails (the Retry screen), it runs after a successful Retry.
