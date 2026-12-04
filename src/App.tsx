@@ -60,7 +60,8 @@ import { MilestoneSheet } from './components/MilestoneSheet';
 import { ReminderHorizonView } from './components/ReminderHorizonView';
 import { getHorizonDueItems, horizonTime } from './utils/targetDate';
 import { VaultView, isInVault, keptCategoryIds, vaultDate } from './components/VaultView';
-import { TimeRange, earlierYears, isInRange, isTimeInRange } from './utils/timeRange';
+import { HORIZON_RANGES, TimeRange, earlierYears, isInRange, isTimeInRange } from './utils/timeRange';
+import { TimeRangeFilter } from './components/TimeRangeFilter';
 import { MilestonesArchiveView } from './components/MilestonesArchiveView';
 import { InProgressView } from './components/InProgressView';
 import { SerendipitySheet } from './components/SerendipitySheet';
@@ -811,17 +812,32 @@ export default function App() {
             </div>
           )}
 
-          {/* Global category filter */}
+          {/* Global category filter; the Horizon puts its time filter beside it, both at the row's end */}
           <div className="mb-3">
-            <CategoryFilter
-              categories={categories}
-              selectedCategoryId={selectedCategoryId}
-              onSelectCategory={setSelectedCategoryId}
-              countsByCategory={countsByCategory}
-              isOpen={isCategoryPickerOpen}
-              onOpen={() => setIsCategoryPickerOpen(true)}
-              onClose={() => setIsCategoryPickerOpen(false)}
-            />
+            <div className={`flex flex-wrap items-center gap-2 ${currentTab === 'reminders' ? 'justify-end' : ''}`}>
+              <CategoryFilter
+                categories={categories}
+                selectedCategoryId={selectedCategoryId}
+                onSelectCategory={setSelectedCategoryId}
+                countsByCategory={countsByCategory}
+                isOpen={isCategoryPickerOpen}
+                onOpen={() => setIsCategoryPickerOpen(true)}
+                onClose={() => setIsCategoryPickerOpen(false)}
+              />
+              {currentTab === 'reminders' && (
+                <TimeRangeFilter
+                  id="horizon"
+                  range={horizonRange}
+                  options={HORIZON_RANGES}
+                  onChange={setHorizonRange}
+                  isOpen={isHorizonRangeOpen}
+                  onOpen={() => setIsHorizonRangeOpen(true)}
+                  onClose={() => setIsHorizonRangeOpen(false)}
+                  ariaLabel={t('horizon.filterLabel')}
+                  sheetTitle={t('horizon.filterTitle')}
+                />
+              )}
+            </div>
             {(hasTypedInScope || selectedType) && (
               <TypeFilter selectedType={selectedType} onSelectType={setSelectedType} />
             )}
@@ -870,10 +886,6 @@ export default function App() {
             <ReminderHorizonView
               items={horizonItems}
               range={horizonRange}
-              onRangeChange={setHorizonRange}
-              isRangeOpen={isHorizonRangeOpen}
-              onOpenRange={() => setIsHorizonRangeOpen(true)}
-              onCloseRange={() => setIsHorizonRangeOpen(false)}
               categories={categories}
               onNotificationsEnabled={() => syncNativeReminders(items)}
               onToggleComplete={handleToggleComplete}

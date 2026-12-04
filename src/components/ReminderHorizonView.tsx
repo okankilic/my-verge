@@ -6,8 +6,7 @@ import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categ
 import { getNotificationPermission, requestNotificationPermission } from '../services/notifications';
 import { ItemActions } from './ItemActions';
 import { horizonSlot } from '../utils/targetDate';
-import { HORIZON_RANGES, TimeRange, rangeLabel } from '../utils/timeRange';
-import { TimeRangeFilter } from './TimeRangeFilter';
+import { TimeRange, rangeLabel } from '../utils/timeRange';
 import { MessageKey, formatDate, formatDateTime, formatTime, t } from '../i18n';
 import { TypeBadge } from './PlanTypeControls';
 
@@ -19,12 +18,8 @@ interface ReminderHorizonViewProps {
   onDelete: (id: string) => void;
   onSelect: (item: BucketItem) => void;
   onNotificationsEnabled: () => void;
-  // The time filter; App.tsx already narrows items to it
+  // The time filter (rendered by App.tsx beside the category filter); items are already narrowed to it
   range: TimeRange;
-  onRangeChange: (range: TimeRange) => void;
-  isRangeOpen: boolean;
-  onOpenRange: () => void;
-  onCloseRange: () => void;
   // Set while search or a category pick hides plans
   onClearFilters?: () => void;
 }
@@ -38,10 +33,6 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
   onSelect,
   onNotificationsEnabled,
   range,
-  onRangeChange,
-  isRangeOpen,
-  onOpenRange,
-  onCloseRange,
   onClearFilters,
 }) => {
   const [notificationState, setNotificationState] = useState<string>('unsupported');
@@ -186,18 +177,6 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <TimeRangeFilter
-        id="horizon"
-        range={range}
-        options={HORIZON_RANGES}
-        onChange={onRangeChange}
-        isOpen={isRangeOpen}
-        onOpen={onOpenRange}
-        onClose={onCloseRange}
-        ariaLabel={t('horizon.filterLabel')}
-        sheetTitle={t('horizon.filterTitle')}
-      />
-
       {/* Enable-alerts prompt (only while the browser hasn't been asked yet) */}
       {notificationState === 'default' && (
         <div className="bg-warm border border-alert/30 rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">

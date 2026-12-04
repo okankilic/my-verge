@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.10.2 — 2026-12-04
+- Put the Horizon's time filter beside the category filter at the row's end
+
 ## 1.10.1 — 2026-12-04
 - Move passed Until dates into the Horizon's Due group and match its badge
 
