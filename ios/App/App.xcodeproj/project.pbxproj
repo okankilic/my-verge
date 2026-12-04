@@ -21,7 +21,7 @@
 		AC5E00000000000000000045 /* SiriIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000044 /* SiriIntents.swift */; };
 		AC5E00000000000000000047 /* SiriInboxPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000046 /* SiriInboxPlugin.swift */; };
 		AC5E00000000000000000049 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000048 /* Localizable.xcstrings */; };
-		AC5E0000000000000000004B /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AC5E0000000000000000004A /* AppShortcuts.xcstrings */; };
+		AC5E00000000000000000050 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = AC5E0000000000000000004C /* AppShortcuts.strings */; };
 		AC5E00000000000000000015 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000011 /* ShareViewController.swift */; };
 		AC5E00000000000000000016 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000014 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -67,7 +67,9 @@
 		AC5E00000000000000000044 /* SiriIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriIntents.swift; sourceTree = "<group>"; };
 		AC5E00000000000000000046 /* SiriInboxPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriInboxPlugin.swift; sourceTree = "<group>"; };
 		AC5E00000000000000000048 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		AC5E0000000000000000004A /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		AC5E0000000000000000004D /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		AC5E0000000000000000004E /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		AC5E0000000000000000004F /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		AC5E00000000000000000003 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		AC5E00000000000000000011 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		AC5E00000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -122,7 +124,7 @@
 				AC5E00000000000000000044 /* SiriIntents.swift */,
 				AC5E00000000000000000046 /* SiriInboxPlugin.swift */,
 				AC5E00000000000000000048 /* Localizable.xcstrings */,
-				AC5E0000000000000000004A /* AppShortcuts.xcstrings */,
+				AC5E0000000000000000004C /* AppShortcuts.strings */,
 				AC5E00000000000000000003 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -245,7 +247,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				AC5E00000000000000000049 /* Localizable.xcstrings in Resources */,
-				AC5E0000000000000000004B /* AppShortcuts.xcstrings in Resources */,
+				AC5E00000000000000000050 /* AppShortcuts.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -291,6 +293,16 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		AC5E0000000000000000004C /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AC5E0000000000000000004D /* de */,
+				AC5E0000000000000000004E /* es */,
+				AC5E0000000000000000004F /* tr */,
+			);
+			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -434,7 +446,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.0;
+				MARKETING_VERSION = 1.7.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -458,7 +470,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.0;
+				MARKETING_VERSION = 1.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -481,7 +493,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.7.0;
+				MARKETING_VERSION = 1.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -506,7 +518,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.7.0;
+				MARKETING_VERSION = 1.7.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

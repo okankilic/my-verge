@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.7.1 — 2026-12-04
+- Use AppShortcuts.strings for Siri phrases and require an unlocked phone
+
 ## 1.7.0 — 2026-12-04
 - Add Siri voice control to add, start and finish plans on iOS
 

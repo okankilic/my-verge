@@ -1,0 +1,11 @@
+/* Siri phrases (SiriIntents.swift, WishcrumbsShortcuts). Keys are the English phrases; siri.md lists them all */
+
+"${plan} is done in ${applicationName}" = "${plan} está hecho en ${applicationName}";
+"Add a ${kind} in ${applicationName}" = "Añadir ${kind} en ${applicationName}";
+"Add a plan in ${applicationName}" = "Añadir un plan en ${applicationName}";
+"Add a plan to ${category} in ${applicationName}" = "Añadir un plan a ${category} en ${applicationName}";
+"Mark ${plan} as done in ${applicationName}" = "Marcar ${plan} como hecho en ${applicationName}";
+"Mark a plan as done in ${applicationName}" = "Marcar un plan como hecho en ${applicationName}";
+"New ${applicationName} plan" = "Nuevo plan de ${applicationName}";
+"Start ${plan} in ${applicationName}" = "Empezar ${plan} en ${applicationName}";
+"Start a plan in ${applicationName}" = "Empezar un plan en ${applicationName}";

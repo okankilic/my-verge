@@ -3,7 +3,7 @@ import AppIntents
 
 // Siri voice control: add, start and finish plans by voice. siri.md lists the phrases and explains the flow.
 // Every intent opens the app and hands a command to SiriInbox, so the web app (src/App.tsx) does the work
-// exactly as a tap would. Strings live in Localizable.xcstrings, phrases in AppShortcuts.xcstrings.
+// exactly as a tap would. Strings live in Localizable.xcstrings, phrases in <lang>.lproj/AppShortcuts.strings.
 
 // MARK: - Reading plans
 
@@ -147,6 +147,8 @@ struct AddPlanIntent: AppIntent {
     static let title: LocalizedStringResource = "Add a plan"
     static let description: IntentDescription? = IntentDescription("Opens a new plan in Wishcrumbs, ready for you to check and save.")
     static let openAppWhenRun = true
+    // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Plan", requestValueDialog: IntentDialog("What's the plan?"))
     var planTitle: String
@@ -171,6 +173,8 @@ struct StartPlanIntent: AppIntent {
     static let title: LocalizedStringResource = "Start a plan"
     static let description: IntentDescription? = IntentDescription("Moves a plan to Now.")
     static let openAppWhenRun = true
+    // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(
         title: "Plan",
@@ -199,6 +203,8 @@ struct FinishPlanIntent: AppIntent {
     static let title: LocalizedStringResource = "Mark a plan as done"
     static let description: IntentDescription? = IntentDescription("Marks a plan as done and opens its reflection.")
     static let openAppWhenRun = true
+    // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     @Parameter(title: "Plan", requestValueDialog: IntentDialog("Which plan is done?"))
     var plan: PlanEntity
@@ -220,7 +226,7 @@ struct FinishPlanIntent: AppIntent {
 
 // MARK: - Phrases
 
-// Every phrase must name the app; the translations are in AppShortcuts.xcstrings
+// Every phrase must name the app; the translations are in <lang>.lproj/AppShortcuts.strings
 @available(iOS 16.0, *)
 struct WishcrumbsShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
