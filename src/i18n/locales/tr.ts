@@ -76,6 +76,9 @@ export const tr: Catalog = {
 
   "search.open": "Ara",
   "search.close": "Aramayı kapat",
+  "filter.open": "Filtreleri göster",
+  "filter.close": "Filtreleri gizle",
+  "filter.openActive": "Filtreleri göster (bazıları açık)",
   "search.placeholder": "Plan, yer, yazar ara…",
   "search.label": "Tüm planlarda ara",
 

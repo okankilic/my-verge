@@ -85,6 +85,9 @@ export const en = {
   // Search
   "search.open": "Search",
   "search.close": "Close search",
+  "filter.open": "Show filters",
+  "filter.close": "Hide filters",
+  "filter.openActive": "Show filters (some are on)",
   "search.placeholder": "Search plans, places, authors…",
   "search.label": "Search all plans",
 

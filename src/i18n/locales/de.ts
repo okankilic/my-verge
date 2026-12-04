@@ -74,6 +74,9 @@ export const de: Catalog = {
 
   "search.open": "Suchen",
   "search.close": "Suche schließen",
+  "filter.open": "Filter anzeigen",
+  "filter.close": "Filter ausblenden",
+  "filter.openActive": "Filter anzeigen (einige sind an)",
   "search.placeholder": "Pläne, Orte, Autoren suchen…",
   "search.label": "Alle Pläne durchsuchen",
 

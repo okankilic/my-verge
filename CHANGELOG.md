@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.12.0 — 2026-12-04
+- Add a floating Filter button under Search that shows or hides the filter row
+
 ## 1.11.2 — 2026-12-04
 - Open the search box in the header row in place of the brand
 

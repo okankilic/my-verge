@@ -93,6 +93,8 @@ export default function App() {
     setTypeByTab((prev) => ({ ...prev, [currentTab]: type }));
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // The filter row is hidden until the floating Filter button opens it (in memory only)
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   // The Vault's time filter, in memory only like the category picks
   const [vaultRange, setVaultRange] = useState<TimeRange>('all');
   const [horizonRange, setHorizonRange] = useState<TimeRange>('all');
@@ -724,6 +726,13 @@ export default function App() {
         }
       : undefined;
 
+  // The Filter button shows a dot while the current tab has a pick the closed row would hide
+  const hasActiveFilter =
+    selectedCategoryId !== 'all' ||
+    !!selectedType ||
+    (currentTab === 'reminders' && horizonRange !== 'all') ||
+    (currentTab === 'vault' && vaultRange !== 'all');
+
   if (!isHydrated) {
     if (!loadFailed) return <div className="min-h-screen bg-page" />;
     return (
@@ -813,7 +822,8 @@ export default function App() {
             </div>
           )}
 
-          {/* Global category filter at the row's end; the Horizon and Vault put their time filter beside it */}
+          {/* Global category filter at the row's end, shown by the floating Filter button; the Horizon and Vault put their time filter beside it */}
+          {isFilterOpen && (
           <div className="mb-3">
             <div className="flex flex-wrap items-center justify-end gap-2">
               <CategoryFilter
@@ -856,6 +866,7 @@ export default function App() {
               <TypeFilter selectedType={selectedType} onSelectType={setSelectedType} />
             )}
           </div>
+          )}
 
           {/* TAB 1: STREAMLINED JOURNAL FEED */}
           {currentTab === 'feed' && (
@@ -973,6 +984,9 @@ export default function App() {
         }}
         isSearchOpen={isSearchOpen}
         onToggleSearch={handleToggleSearch}
+        isFilterOpen={isFilterOpen}
+        onToggleFilter={() => setIsFilterOpen((open) => !open)}
+        hasActiveFilter={hasActiveFilter}
       />
 
       {/* Mobile Bottom Navigation Bar */}
@@ -998,6 +1012,7 @@ export default function App() {
             // The selected categories may no longer exist
             setCategoryByTab({});
             setTypeByTab({});
+            setIsFilterOpen(false);
             setVaultRange('all');
             setHorizonRange('all');
             setActiveToastItem(null);
