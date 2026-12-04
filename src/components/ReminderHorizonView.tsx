@@ -3,15 +3,9 @@ import { Bell, BellOff, AlertTriangle, Sunrise } from 'lucide-react';
 import { BucketItem, CategoryDefinition } from '../types';
 import { EmptyState } from './EmptyState';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
-import {
-  getNotificationPermission,
-  requestNotificationPermission,
-  isReminderDue,
-  reminderDueAt,
-  reminderNextAt,
-} from '../services/notifications';
+import { getNotificationPermission, requestNotificationPermission } from '../services/notifications';
 import { ItemActions } from './ItemActions';
-import { targetDateTime } from '../utils/targetDate';
+import { horizonSlot } from '../utils/targetDate';
 import { HORIZON_RANGES, TimeRange, rangeLabel } from '../utils/timeRange';
 import { TimeRangeFilter } from './TimeRangeFilter';
 import { MessageKey, formatDate, formatDateTime, formatTime, t } from '../i18n';
@@ -77,32 +71,19 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
 
   items.forEach((item) => {
     if (item.status !== 'active' || item.startedAt) return;
-    const reminder = item.reminder?.date ? item.reminder : undefined;
-    if (reminder) {
-      if (isReminderDue(reminder, now)) {
-        dueItems.push(item);
-        alertTimes.set(item.id, reminderDueAt(reminder, now)!);
-        return;
-      }
-      const next = reminderNextAt(reminder, now);
-      if (next !== null) {
-        upcomingItems.push(item);
-        alertTimes.set(item.id, next);
-        return;
-      }
-    }
-    const target = targetDateTime(item);
-    if (target !== null) {
-      upcomingItems.push(item);
-      alertTimes.set(item.id, target);
-      targetOnly.add(item.id);
+    const slot = horizonSlot(item, now);
+    if (slot.kind === 'someday') {
+      somedayItems.push(item);
       return;
     }
-    somedayItems.push(item);
+    (slot.kind === 'due' ? dueItems : upcomingItems).push(item);
+    alertTimes.set(item.id, slot.at);
+    if (slot.source === 'until') targetOnly.add(item.id);
   });
 
-  // Sort upcoming chronologically
+  // Sort chronologically (Due: the longest overdue first)
   upcomingItems.sort((a, b) => alertTimes.get(a.id)! - alertTimes.get(b.id)!);
+  dueItems.sort((a, b) => alertTimes.get(a.id)! - alertTimes.get(b.id)!);
 
   const reminderDate = (item: BucketItem) => new Date(alertTimes.get(item.id)!);
 
@@ -274,7 +255,16 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
                     item,
                     'due',
                     <>
-                      <span className="font-mono font-medium text-accent">{formatReminderDate(item)}</span>
+                      <span className="font-mono font-medium text-accent">
+                        {targetOnly.has(item.id)
+                          ? formatDate(reminderDate(item), {
+                              weekday: 'short',
+                              month: 'short',
+                              day: 'numeric',
+                              ...(reminderDate(item).getFullYear() !== currentYear && { year: 'numeric' }),
+                            })
+                          : formatReminderDate(item)}
+                      </span>
                       <span className="font-semibold text-alert"> · {t('horizon.dueNow')}</span>
                     </>
                   )

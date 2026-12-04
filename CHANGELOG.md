@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.10.1 — 2026-12-04
+- Move passed Until dates into the Horizon's Due group and match its badge
+
 ## 1.10.0 — 2026-12-04
 - Fold the Horizon's Due group behind a Show toggle
 

@@ -35,7 +35,6 @@ import { deviceCurrency } from './data/currencies';
 import {
   playChimeSound,
   sendBrowserNotification,
-  getDueReminderItems,
   getUnnotifiedDueItems,
 } from './services/notifications';
 import { saveAttachment, deleteAttachmentBlobs } from './services/attachments';
@@ -59,7 +58,7 @@ import { ItemDetailDrawer } from './components/ItemDetailDrawer';
 import { ItemFormDrawer } from './components/ItemFormDrawer';
 import { MilestoneSheet } from './components/MilestoneSheet';
 import { ReminderHorizonView } from './components/ReminderHorizonView';
-import { horizonTime } from './utils/targetDate';
+import { getHorizonDueItems, horizonTime } from './utils/targetDate';
 import { VaultView, isInVault, keptCategoryIds, vaultDate } from './components/VaultView';
 import { TimeRange, earlierYears, isInRange, isTimeInRange } from './utils/timeRange';
 import { MilestonesArchiveView } from './components/MilestonesArchiveView';
@@ -276,10 +275,16 @@ export default function App() {
     return () => clearInterval(interval);
   }, [items, isHydrated]);
 
-  // Overdue and due count for horizon badge
+  // The Horizon badge counts what its Due group shows. A passed Until date comes due at midnight
+  // with no items change, so a minute clock keeps the count fresh.
+  const [badgeClock, setBadgeClock] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = setInterval(() => setBadgeClock(Date.now()), 60000);
+    return () => clearInterval(interval);
+  }, []);
   const dueRemindersCount = useMemo(() => {
-    return getDueReminderItems(items).length;
-  }, [items]);
+    return getHorizonDueItems(items, badgeClock).length;
+  }, [items, badgeClock]);
 
   // Handlers
   const handleSaveItem = (itemData: Partial<BucketItem>) => {
