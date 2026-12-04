@@ -6,23 +6,27 @@ Wishcrumbs can add, start and finish plans by voice through Siri on iOS 16 and l
 
 Every phrase names the app. Siri asks for whatever the phrase leaves out, and each command opens the app.
 
+Say the phrase on its own; Siri asks for the title afterwards. A title can't be part of the phrase ("Add buy milk to Wishcrumbs" won't match), because App Shortcut phrases only take a fixed kind, verb or an existing plan.
+
 | You say (English) | Siri asks | Then the app |
 | --- | --- | --- |
-| "Add a plan in Wishcrumbs" / "New Wishcrumbs plan" | "What's the plan?" | opens the New plan form with the title filled in; you check it and tap Save |
-| "Add a task in Wishcrumbs" / "Add a routine in Wishcrumbs" | "What's the plan?" | the same, with the form on Task or Routine (a routine starts with its Daily reminder, or its verb's own default) |
-| "Add a plan to Read in Wishcrumbs" (any verb) | "What's the plan?" | the same, with the form on that verb (Pay and Remember start with their Monthly and Yearly reminders) |
-| "Start a plan in Wishcrumbs" / "Start *plan* in Wishcrumbs" | which plan (unstarted plans only), then "Start "*plan*"?" | starts it: switches to Now and highlights it |
-| "Mark a plan as done in Wishcrumbs" / "Mark *plan* as done in Wishcrumbs" / "*plan* is done in Wishcrumbs" | which plan, then "Mark "*plan*" as done?" | marks it done: confetti, chime, then the reflection sheet |
+| "Add a plan to Wishcrumbs", "Add a plan in Wishcrumbs", "Add to Wishcrumbs", "Add something to Wishcrumbs", "New plan in Wishcrumbs", "New Wishcrumbs plan", "Create a plan in Wishcrumbs", "Wishcrumbs add a plan" | "What's the plan?" | opens the New plan form with the title filled in; you check it and tap Save |
+| "Add a task to Wishcrumbs", "Add a routine in Wishcrumbs" | "What's the plan?" | the same, with the form on Task or Routine (a routine starts with its Daily reminder, or its verb's own default) |
+| "Add a plan to Read in Wishcrumbs", "Add a Read plan in Wishcrumbs" (any verb) | "What's the plan?" | the same, with the form on that verb (Pay and Remember start with their Monthly and Yearly reminders) |
+| "Start a plan in Wishcrumbs", "Start a plan with Wishcrumbs", "Wishcrumbs start a plan", "Start *plan* in / with / on Wishcrumbs" | which plan (unstarted plans only), then "Start "*plan*"?" | starts it: switches to Now and highlights it |
+| "Mark a plan as done in Wishcrumbs", "Wishcrumbs mark a plan as done", "Finish a plan in Wishcrumbs", "Mark *plan* as done in Wishcrumbs", "*plan* is done in Wishcrumbs", "I finished *plan* in Wishcrumbs", "Finish *plan* in Wishcrumbs" | which plan, then "Mark "*plan*" as done?" | marks it done: confetti, chime, then the reflection sheet |
 
-The same phrases in the other languages (from `ios/App/App/<lang>.lproj/AppShortcuts.strings`):
+"Finish" is only a spoken trigger; Siri's replies and the app still say "done".
+
+Each English phrase has one translation in `ios/App/App/<lang>.lproj/AppShortcuts.strings`. Some of them:
 
 | | German | Spanish | Turkish |
 | --- | --- | --- | --- |
-| Add | "Plan in Wishcrumbs hinzufügen", "Neuer Wishcrumbs Plan" | "Añadir un plan en Wishcrumbs", "Nuevo plan de Wishcrumbs" | "Wishcrumbs ile plan ekle", "Yeni Wishcrumbs planı" |
-| Add a kind | "Aufgabe in Wishcrumbs hinzufügen" | "Añadir tarea en Wishcrumbs" | "Wishcrumbs ile yeni görev ekle" |
+| Add | "Plan zu Wishcrumbs hinzufügen", "Neuer Plan in Wishcrumbs", "Wishcrumbs Plan hinzufügen" | "Añadir un plan a Wishcrumbs", "Nuevo plan en Wishcrumbs", "Wishcrumbs añade un plan" | "Wishcrumbs için plan ekle", "Wishcrumbs ile yeni plan", "Wishcrumbs plan ekle" |
+| Add a kind | "Aufgabe zu Wishcrumbs hinzufügen" | "Añadir tarea a Wishcrumbs" | "Wishcrumbs için yeni görev ekle" |
 | Add to a verb | "Plan zu Lesen in Wishcrumbs hinzufügen" | "Añadir un plan a Leer en Wishcrumbs" | "Wishcrumbs ile Oku planı ekle" |
-| Start | "Plan in Wishcrumbs starten", "*Plan* in Wishcrumbs starten" | "Empezar un plan en Wishcrumbs", "Empezar *plan* en Wishcrumbs" | "Wishcrumbs ile plan başlat", "Wishcrumbs ile başlat: *plan*" |
-| Done | "Plan in Wishcrumbs erledigen", "*Plan* in Wishcrumbs erledigen", "*Plan* ist in Wishcrumbs erledigt" | "Marcar un plan como hecho en Wishcrumbs", "Marcar *plan* como hecho en Wishcrumbs", "*plan* está hecho en Wishcrumbs" | "Wishcrumbs ile planı bitir", "Wishcrumbs ile bitti: *plan*", "Wishcrumbs ile *plan* bitti" |
+| Start | "Plan in Wishcrumbs starten", "*Plan* mit Wishcrumbs starten" | "Empezar un plan en Wishcrumbs", "Empezar *plan* con Wishcrumbs" | "Wishcrumbs ile plan başlat", "Wishcrumbs ile başlat: *plan*" |
+| Done | "Plan in Wishcrumbs erledigen", "*Plan* ist in Wishcrumbs erledigt", "Ich habe *Plan* in Wishcrumbs erledigt" | "Marcar un plan como hecho en Wishcrumbs", "*plan* está hecho en Wishcrumbs", "Terminé *plan* en Wishcrumbs" | "Wishcrumbs ile planı bitir", "Wishcrumbs ile *plan* bitti", "Wishcrumbs ile bitirdim: *plan*" |
 
 Verbs and kinds use the app's own names (de Lesen, Aufgabe; es Leer, Tarea; tr Oku, Görev). The Turkish phrases never attach a suffix to the app name or a plan title.
 
@@ -70,14 +74,18 @@ There's no local Mac, so test on a TestFlight build from Codemagic `ios-testflig
 
 ## Extending
 
-- **Phrases:** add the English phrase in `WishcrumbsShortcuts` and its translations under the same key (`${applicationName}`, `${kind}`, `${category}`, `${plan}`) in each `<lang>.lproj/AppShortcuts.strings` (one value per key; a new language gets its own `.lproj` file, added to the `AppShortcuts.strings` variant group in `project.pbxproj`). Every phrase must contain the app name. An app can have at most 10 App Shortcuts (there are 3).
+- **Phrases:** add the English phrase in `WishcrumbsShortcuts` and its translations under the same key (`${applicationName}`, `${kind}`, `${category}`, `${plan}`) in each `<lang>.lproj/AppShortcuts.strings` (one value per key; a new language gets its own `.lproj` file, added to the `AppShortcuts.strings` variant group in `project.pbxproj`). Every phrase must contain the app name. An app can have at most 10 App Shortcuts (there are 3). Each phrase uses at most one parameter besides the app name, and every translation within a language must be different from the others.
 - **Verbs and kinds:** `PlanVerb` must match `DEFAULT_CATEGORIES` (`src/data/categories.ts`) and `PlanKind` must match `PLAN_TYPES` (`src/types/index.ts`). Add their names to `Localizable.xcstrings` too, using the same words as `category.<id>.verb` and `type.<kind>` in `src/i18n/locales`.
 - **Copy:** Siri's dialogs follow the app's tone and wording rules: warm, "you", "done" for finishing, the title in quotes.
 - **Android:** Google Assistant App Actions aren't built. They'd need `shortcuts.xml` and a deep link into `MainActivity` handing the same commands to `siri.ts`.
 
 ## Troubleshooting
 
-- **Siri doesn't know the phrases:** open the app once after installing or updating. Check Settings › Apps › Wishcrumbs › Siri, and switch it off and on to make Siri reload phrases.
+- **"Wishcrumbs hasn't added support for that with Siri":** Siri heard the app name but matched no phrase. Check these in order:
+  1. **Registration.** Swipe down on the Home Screen and search "Wishcrumbs" in Spotlight. Add a plan, Start a plan and Mark a plan as done should show under the app (the Shortcuts app lists them too, but Siri doesn't need that app). If they're missing, the App Intents metadata didn't ship. Check the Codemagic log for `appintentsmetadataprocessor` warnings, and check that the `.ipa` holds `Payload/App.app/Metadata.appintents`. With Xcode attached, the app logs `[Siri] App Shortcuts: 3` at launch.
+  2. **Siri access.** Settings › Apps › Wishcrumbs › Siri › "Use with Ask Siri" is on. Switch it off and on to make Siri reload phrases.
+  3. **Wording.** Say a phrase from the table as it stands, with no title inside it.
+  4. **First launch.** Open the app once after installing or updating.
 - **A plan named in a phrase isn't recognized:** the titles refresh after the app saves its plans (`plansChanged`). Open the app once, or use the general phrase ("Start a plan in Wishcrumbs") and pick from the list.
 - **Siri confirms after the app has opened:** every intent sets `openAppWhenRun`, so iOS may bring the app forward before the confirm and the "already on Now" lines. If that feels off on a device, move the checks and the confirm ahead of opening the app (iOS 17's `ForegroundContinuableIntent`), or drop the Siri confirm.
 - **Siri feels slow on a big journal:** `PlanStore` parses the whole items file, inline photos included, on each query. A slim index written next to it would fix this if it ever matters.

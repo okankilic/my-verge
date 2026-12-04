@@ -233,25 +233,41 @@ struct WishcrumbsShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: AddPlanIntent(),
             phrases: [
+                "Add a plan to \(.applicationName)",
                 "Add a plan in \(.applicationName)",
+                "Add to \(.applicationName)",
+                "Add something to \(.applicationName)",
+                "New plan in \(.applicationName)",
+                "New \(.applicationName) plan",
+                "Create a plan in \(.applicationName)",
+                "\(.applicationName) add a plan",
+                "Add a \(\.$kind) to \(.applicationName)",
                 "Add a \(\.$kind) in \(.applicationName)",
                 "Add a plan to \(\.$category) in \(.applicationName)",
-                "New \(.applicationName) plan",
+                "Add a \(\.$category) plan in \(.applicationName)",
             ]
         )
         AppShortcut(
             intent: StartPlanIntent(),
             phrases: [
                 "Start a plan in \(.applicationName)",
+                "Start a plan with \(.applicationName)",
+                "\(.applicationName) start a plan",
                 "Start \(\.$plan) in \(.applicationName)",
+                "Start \(\.$plan) with \(.applicationName)",
+                "Start \(\.$plan) on \(.applicationName)",
             ]
         )
         AppShortcut(
             intent: FinishPlanIntent(),
             phrases: [
                 "Mark a plan as done in \(.applicationName)",
+                "\(.applicationName) mark a plan as done",
+                "Finish a plan in \(.applicationName)",
                 "Mark \(\.$plan) as done in \(.applicationName)",
                 "\(\.$plan) is done in \(.applicationName)",
+                "I finished \(\.$plan) in \(.applicationName)",
+                "Finish \(\.$plan) in \(.applicationName)",
             ]
         )
     }

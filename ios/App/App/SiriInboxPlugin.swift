@@ -74,6 +74,8 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
     private func refreshShortcutParameters() {
         if #available(iOS 16.0, *) {
             WishcrumbsShortcuts.updateAppShortcutParameters()
+            // Shows in Xcode / Console that the shortcuts are live (see siri.md, Troubleshooting)
+            print("[Siri] App Shortcuts:", WishcrumbsShortcuts.appShortcuts.count)
         }
     }
 }
