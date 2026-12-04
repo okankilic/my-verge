@@ -24,6 +24,18 @@
 			<string>wish crumbs</string>
 		</dict>
 	</array>
+	<key>INIntentsSupported</key>
+	<array>
+		<string>INAddTasksIntent</string>
+		<string>INSetTaskAttributeIntent</string>
+	</array>
+	<key>INIntentsRestrictedWhileLocked</key>
+	<array>
+		<string>INAddTasksIntent</string>
+		<string>INSetTaskAttributeIntent</string>
+	</array>
+	<key>NSSiriUsageDescription</key>
+	<string>Siri adds plans to Wishcrumbs and marks them done when you ask.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

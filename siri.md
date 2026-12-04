@@ -1,6 +1,6 @@
 # Siri voice control
 
-Wishcrumbs can add, start and finish plans by voice through Siri on iOS 16 and later. This is the readable copy of how it works; `CLAUDE.md` points here, so keep the two in sync.
+Wishcrumbs can add, start and finish plans by voice through Siri on iOS 16 and later. There are two routes. The App Intents phrases below need Apple's Shortcuts app on the phone: iOS runs them through it, and with it deleted Siri says "Wishcrumbs hasn't added support for that". SiriKit Lists (see "Without the Shortcuts app") works without it. This is the readable copy of how it works; `CLAUDE.md` points here, so keep the two in sync.
 
 ## What you can say
 
@@ -32,13 +32,28 @@ Verbs and kinds use the app's own names (de Lesen, Aufgabe; es Leer, Tarea; tr O
 
 If the plan is already started, Siri says "It's already on Now." If it's already done, Siri says "It's already done." If it was deleted, Siri says "That plan isn't here anymore. Pick another?" In each case nothing changes.
 
+## Without the Shortcuts app (SiriKit Lists)
+
+SiriKit's Lists domain is handled by Siri itself, so these should work even when the Shortcuts app is deleted. **Untested:** confirm it on a device with Shortcuts removed (Testing, step 9) before relying on it. Apple lists this domain as legacy support. Both intents are restricted while the phone is locked (`INIntentsRestrictedWhileLocked`), so plan titles never show on the lock screen; a title that only partly matches is confirmed before it's marked done. The title goes inside the phrase. Siri asks for access the first time, or you allow it in Wishcrumbs › Settings › Siri › Enable.
+
+| You say (English) | Then |
+| --- | --- |
+| "Add buy milk to Wishcrumbs" | the plan is saved at once (verb Do, type Plan), with no form, and Siri confirms. Next time you open the app it's at the top of the Trail with an "Added from Siri" toast |
+| "Add milk to my Buy list in Wishcrumbs" | the same, on the verb the list names (its English or localized name, e.g. Kaufen); an unknown list name gives Do |
+| "Add rent to my Pay list in Wishcrumbs" (Pay or Remember) | these verbs need a reminder, so nothing is saved; the New plan form opens with the title next time you open the app |
+| "Mark buy milk as completed in Wishcrumbs" | Siri finds active plans by title (exact first, then containing it) and asks which one when several match; next time you open the app it's marked done (confetti, chime, reflection sheet) |
+
+There's no Start here: the Lists domain has no matching intent. Siri speaks its own system replies for these, so they don't use the app's catalogs.
+
+**How it runs:** `INIntentsSupported` in `Info.plist` lists `INAddTasksIntent` and `INSetTaskAttributeIntent`, and `AppDelegate.application(_:handlerFor:)` hands them to `SiriListsHandler.swift` in the app's own process (no Intents extension), often with the app launched in the background and no web view. So the handler only pushes `{action: "save", title, categoryId?}` or `{action: "finish", id}` onto `SiriInbox`. That queue is a file, `Documents/siri_inbox.json`, so it survives the background launch; the plugin fires `voiceCommand` when a command arrives and whenever the app becomes active with commands waiting. `App.tsx` runs a save through `createItem` (the same builder as the form) once hydrated, or queues a draft for Pay and Remember (`REMINDER_DEFAULTS`).
+
 ## How it works
 
 1. **The intent runs in the app.** The intents are App Intents in the App target (not an extension), and each one sets `openAppWhenRun`. iOS opens Wishcrumbs and runs `perform()` in the app's own process.
 2. **Siri reads plans straight from storage.** `PlanStore` reads `Documents/wishcrumbs_bucket_items_v1.json`, the file `src/services/storage.ts` writes through `@capacitor/filesystem` (`Directory.Data` is the Documents folder on iOS). It reads only `id`, `title`, `status`, `startedAt`, `categoryId` and `type`, and skips entries it can't read. `PlanQuery` suggests every active plan in Journal order and matches spoken titles case- and accent-insensitively. Start narrows the list to unstarted plans (`StartablePlans`). Each plan shows its verb as the subtitle, plus Task or Routine.
 3. **A locked phone unlocks first.** Every intent sets `authenticationPolicy = .requiresAuthentication`, so Siri never reads plan titles out on the lock screen.
 4. **Start and Done confirm in Siri.** `requestConfirmation` asks "Start "x"?" or "Mark "x" as done?", mirroring the app's inline confirms. Before asking, the intent re-reads the plan so a stale choice can't start a finished plan.
-5. **The command is handed over.** `perform()` pushes a command (`{action: "add", title, type, categoryId?}` or `{action: "start" | "finish", id}`) onto `SiriInbox`, an in-memory queue in `SiriInboxPlugin.swift`, and posts a notification. The plugin then fires `voiceCommand`.
+5. **The command is handed over.** `perform()` pushes a command (`{action: "add", title, type, categoryId?}` or `{action: "start" | "finish", id}`) onto `SiriInbox`, a file-backed queue (`Documents/siri_inbox.json`) in `SiriInboxPlugin.swift`, and posts a notification. The plugin then fires `voiceCommand`.
 6. **The web app takes it.** `onVoiceCommand` in `src/services/siri.ts` drains the queue with `getPending` at mount and on every `voiceCommand`, so a cold launch still delivers the command. Unknown fields are dropped.
 7. **`App.tsx` acts.**
    - **Add:** the draft `{ title, categoryId, type }` joins `queuedDrafts`, the queue shared drafts use. It opens `ItemFormDrawer` once hydrated and while the form is closed. The form takes the draft's category and type and fills in a required reminder through `requiredRecurrence`. Nothing is saved until you tap Save.
@@ -48,7 +63,9 @@ If the plan is already started, Siri says "It's already on Now." If it's already
 ## Files
 
 - `ios/App/App/SiriIntents.swift`: `PlanStore`, `PlanVerb` and `PlanKind` (`AppEnum`s), `PlanEntity`, `PlanQuery`, `StartablePlans`, the three intents (`AddPlanIntent`, `StartPlanIntent`, `FinishPlanIntent`) and the phrases (`WishcrumbsShortcuts`).
-- `ios/App/App/SiriInboxPlugin.swift`: the `SiriInbox` queue and the `SiriInbox` Capacitor plugin (`getPending`, `plansChanged`, `voiceCommand` event), registered in `MainViewController.swift`.
+- `ios/App/App/SiriInboxPlugin.swift`: the file-backed `SiriInbox` queue and the `SiriInbox` Capacitor plugin (`getPending`, `plansChanged`, `siriStatus`, `requestSiri`, `voiceCommand` event), registered in `MainViewController.swift`.
+- `ios/App/App/SiriListsHandler.swift`: SiriKit Lists handling (`INAddTasksIntent`, `INSetTaskAttributeIntent`), returned by `application(_:handlerFor:)` in `AppDelegate.swift`.
+- `ios/App/App/<lang>.lproj/InfoPlist.strings`: `NSSiriUsageDescription` in en, de, es and tr.
 - `ios/App/App/Localizable.xcstrings`: intent titles, descriptions, parameter prompts, dialogs, verb and kind names (de, es, tr; English is the key).
 - `ios/App/App/de.lproj/AppShortcuts.strings` (and `es.lproj`, `tr.lproj`): the Siri phrases, one translation per English phrase. They're `.strings` files, not a string catalog, because `AppShortcuts.xcstrings` needs iOS 17 and the app targets iOS 15.
 - `src/services/siri.ts`: `onVoiceCommand` and `notifyPlansChanged` (inert unless running natively on iOS).
@@ -57,7 +74,9 @@ If the plan is already started, Siri says "It's already on Now." If it's already
 
 ## Setup
 
-App Intents need no Siri entitlement, no extra target and no new provisioning profile, so the Apple Developer portal stays as it is. The App target must link `AppIntents.framework` (as Optional, since iOS 15 doesn't have it) in `project.pbxproj`. `import AppIntents` alone builds and runs, but Xcode then skips writing `Metadata.appintents` ("Metadata extraction skipped. No AppIntents.framework dependency found."), so iOS never registers the phrases. Codemagic's "Check the Siri shortcuts shipped" step unzips the `.ipa` and fails the build when that metadata or one of the three intents is missing. `INAlternativeAppNames` in `Info.plist` adds "Wish Crumbs" as a spoken name, so Siri still matches when it hears two words. Every Siri type is `@available(iOS 16.0, *)`. The app still targets iOS 15, where the shortcuts simply don't appear. String catalogs need Xcode 15 or later; Codemagic uses `xcode: latest`.
+SiriKit Lists needs the **Siri** capability: `com.apple.developer.siri` in `App.entitlements`, Siri switched on for `com.okankilic.wishcrumbs` in the Apple Developer portal, and the App Store profile regenerated and refreshed in Codemagic's Code signing identities (Codemagic fetches profiles but doesn't create them). `NSSiriUsageDescription` is localized in `<lang>.lproj/InfoPlist.strings`.
+
+The App Intents themselves need no extra capability. App Intents need no Siri entitlement, no extra target and no new provisioning profile of their own. The App target must link `AppIntents.framework` (as Optional, since iOS 15 doesn't have it) in `project.pbxproj`. `import AppIntents` alone builds and runs, but Xcode then skips writing `Metadata.appintents` ("Metadata extraction skipped. No AppIntents.framework dependency found."), so iOS never registers the phrases. Codemagic's "Check the Siri shortcuts shipped" step unzips the `.ipa` and fails the build when that metadata or one of the three intents is missing. `INAlternativeAppNames` in `Info.plist` adds "Wish Crumbs" as a spoken name, so Siri still matches when it hears two words. Every Siri type is `@available(iOS 16.0, *)`. The app still targets iOS 15, where the shortcuts simply don't appear. String catalogs need Xcode 15 or later; Codemagic uses `xcode: latest`.
 
 ## Testing
 
@@ -71,6 +90,8 @@ There's no local Mac, so test on a TestFlight build from Codemagic `ios-testflig
 6. "*plan* is done in Wishcrumbs": Siri confirms, then confetti and the reflection sheet.
 7. Close the app from the switcher and repeat steps 3 and 5: the command still runs once the journal has loaded.
 8. Set the device language to German, Spanish or Turkish and repeat with that language's phrases.
+9. SiriKit: in Wishcrumbs › Settings › Siri tap Enable, delete the Shortcuts app, then say "Add buy milk to Wishcrumbs". Siri confirms, and opening the app shows the plan on top of the Trail with a toast. If Siri says the app hasn't added support, SiriKit needs Shortcuts too.
+10. "Add rent to my Pay list in Wishcrumbs": opening the app shows the form on Pay with a Monthly reminder. "Mark buy milk as completed in Wishcrumbs": opening the app plays confetti and opens the reflection sheet.
 
 ## Extending
 
@@ -85,8 +106,10 @@ There's no local Mac, so test on a TestFlight build from Codemagic `ios-testflig
   1. **Registration.** Swipe down on the Home Screen and search "Wishcrumbs" in Spotlight. Add a plan, Start a plan and Mark a plan as done should show under the app (the Shortcuts app lists them too, but Siri doesn't need that app). If they're missing, the App Intents metadata didn't ship. Check the Codemagic log for `appintentsmetadataprocessor` warnings ("Metadata extraction skipped" means the App target lost its `AppIntents.framework` link; see Setup) and the "Check the Siri shortcuts shipped" step, which looks for `Payload/App.app/Metadata.appintents` in the `.ipa`. With Xcode attached, the app logs `[Siri] App Shortcuts: 3` at launch.
   2. **Siri access.** Settings › Apps › Wishcrumbs › Siri › "Use with Ask Siri" is on. Switch it off and on to make Siri reload phrases.
   3. **Wording.** Say a phrase from the table as it stands, with no title inside it.
-  4. **First launch.** Open the app once after installing or updating.
+  4. **First launch.** Open the app once after installing or updating. iOS can take a few minutes after an install to list the actions in Spotlight and Shortcuts, so wait a little before treating them as missing.
+  5. **The Shortcuts app.** App Intents phrases need it installed. Without it, use the SiriKit phrases ("Add buy milk to Wishcrumbs").
 - **A plan named in a phrase isn't recognized:** the titles refresh after the app saves its plans (`plansChanged`). Open the app once, or use the general phrase ("Start a plan in Wishcrumbs") and pick from the list.
 - **Siri confirms after the app has opened:** every intent sets `openAppWhenRun`, so iOS may bring the app forward before the confirm and the "already on Now" lines. If that feels off on a device, move the checks and the confirm ahead of opening the app (iOS 17's `ForegroundContinuableIntent`), or drop the Siri confirm.
 - **Siri feels slow on a big journal:** `PlanStore` parses the whole items file, inline photos included, on each query. A slim index written next to it would fix this if it ever matters.
+- **A SiriKit phrase gets no answer or Siri says it can't:** check Wishcrumbs › Settings › Siri shows On (or Settings › Apps › Wishcrumbs › Siri on iOS).
 - **Nothing happens after Siri confirms:** the command waits until the journal loads. If loading fails (the Retry screen), it runs after a successful Retry.

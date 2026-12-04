@@ -1,18 +1,36 @@
 import Foundation
+import UIKit
+import Intents
 import Capacitor
 
-// Commands from the Siri intents (SiriIntents.swift), waiting for src/services/siri.ts to take them.
-// The intents run in the app's own process, so an in-memory queue is enough: on a cold launch the
-// command waits here until the web app drains it on mount.
+// Commands from Siri, waiting for src/services/siri.ts to take them. Two sources push here:
+// the App Intents (SiriIntents.swift, need the Shortcuts app) and SiriKit Lists (SiriListsHandler.swift,
+// work without it). SiriKit may run with the app launched in the background and no web view, so the
+// queue lives in a file (Documents/siri_inbox.json) and waits there until the web app drains it.
 enum SiriInbox {
     static let didQueue = Notification.Name("SiriInboxDidQueue")
 
-    private static var pending: [[String: String]] = []
     private static let lock = NSLock()
+
+    private static var fileURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("siri_inbox.json")
+    }
+
+    private static func read() -> [[String: String]] {
+        guard let data = try? Data(contentsOf: fileURL),
+              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: String]]
+        else { return [] }
+        return list
+    }
 
     static func push(_ command: [String: String]) {
         lock.lock()
-        pending.append(command)
+        var commands = read()
+        commands.append(command)
+        if let data = try? JSONSerialization.data(withJSONObject: commands) {
+            try? data.write(to: fileURL, options: .atomic)
+        }
         lock.unlock()
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: didQueue, object: nil)
@@ -22,9 +40,15 @@ enum SiriInbox {
     static func drain() -> [[String: String]] {
         lock.lock()
         defer { lock.unlock() }
-        let commands = pending
-        pending.removeAll()
+        let commands = read()
+        try? FileManager.default.removeItem(at: fileURL)
         return commands
+    }
+
+    static var isEmpty: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return read().isEmpty
     }
 }
 
@@ -35,7 +59,9 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "SiriInbox"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getPending", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "plansChanged", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "plansChanged", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "siriStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestSiri", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -43,6 +69,13 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
             self,
             selector: #selector(commandQueued),
             name: SiriInbox.didQueue,
+            object: nil
+        )
+        // SiriKit may have queued commands while the app ran in the background
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification,
             object: nil
         )
         refreshShortcutParameters()
@@ -54,6 +87,12 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc private func commandQueued() {
         notifyListeners("voiceCommand", data: [:])
+    }
+
+    @objc private func appDidBecomeActive() {
+        if !SiriInbox.isEmpty {
+            notifyListeners("voiceCommand", data: [:])
+        }
     }
 
     @objc func getPending(_ call: CAPPluginCall) {
@@ -69,6 +108,26 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func plansChanged(_ call: CAPPluginCall) {
         refreshShortcutParameters()
         call.resolve()
+    }
+
+    // SiriKit (SiriListsHandler) only runs once the user allows it; Settings shows this and offers Enable
+    @objc func siriStatus(_ call: CAPPluginCall) {
+        call.resolve(["status": SiriInboxPlugin.statusName(INPreferences.siriAuthorizationStatus())])
+    }
+
+    @objc func requestSiri(_ call: CAPPluginCall) {
+        INPreferences.requestSiriAuthorization { status in
+            call.resolve(["status": SiriInboxPlugin.statusName(status)])
+        }
+    }
+
+    private static func statusName(_ status: INSiriAuthorizationStatus) -> String {
+        switch status {
+        case .authorized: return "authorized"
+        case .denied: return "denied"
+        case .restricted: return "restricted"
+        default: return "notDetermined"
+        }
     }
 
     private func refreshShortcutParameters() {

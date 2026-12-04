@@ -32,6 +32,7 @@ import {
 } from './services/storage';
 import { LanguagePreference, getLocale, resolveLocale, setLocale, t } from './i18n';
 import { deviceCurrency } from './data/currencies';
+import { REMINDER_DEFAULTS } from './data/categories';
 import {
   playChimeSound,
   sendBrowserNotification,
@@ -291,6 +292,34 @@ export default function App() {
   }, [items, badgeClock]);
 
   // Handlers
+  // Builds a new plan with the usual fallbacks and puts it at the top of the Journal (the form and Siri both use it)
+  const createItem = (itemData: Partial<BucketItem>): BucketItem => {
+    const nowIso = new Date().toISOString();
+    const newItem: BucketItem = {
+      id: `verge-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      categoryId: itemData.categoryId || 'go',
+      title: itemData.title || t('form.untitled'),
+      description: itemData.description || '',
+      priority: itemData.priority || 'someday',
+      type: itemData.type || 'plan',
+      targetDate: itemData.targetDate,
+      location: itemData.location,
+      budget: itemData.budget,
+      currency: itemData.currency || defaultCurrency,
+      mediaMeta: itemData.mediaMeta,
+      photos: itemData.photos || [],
+      linkUrl: itemData.linkUrl,
+      prepSteps: itemData.prepSteps,
+      steps: itemData.steps,
+      reminder: itemData.reminder,
+      status: 'active',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    setItems((prev) => [newItem, ...prev]);
+    return newItem;
+  };
+
   const handleSaveItem = (itemData: Partial<BucketItem>) => {
     const nowIso = new Date().toISOString();
     if (editingItem) {
@@ -309,28 +338,7 @@ export default function App() {
         setViewingItem((prev) => (prev ? ({ ...prev, ...itemData, updatedAt: nowIso } as BucketItem) : null));
       }
     } else {
-      const newItem: BucketItem = {
-        id: `verge-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-        categoryId: itemData.categoryId || 'go',
-        title: itemData.title || t('form.untitled'),
-        description: itemData.description || '',
-        priority: itemData.priority || 'someday',
-        type: itemData.type || 'plan',
-        targetDate: itemData.targetDate,
-        location: itemData.location,
-        budget: itemData.budget,
-        currency: itemData.currency || defaultCurrency,
-        mediaMeta: itemData.mediaMeta,
-        photos: itemData.photos || [],
-        linkUrl: itemData.linkUrl,
-        prepSteps: itemData.prepSteps,
-        steps: itemData.steps,
-        reminder: itemData.reminder,
-        status: 'active',
-        createdAt: nowIso,
-        updatedAt: nowIso,
-      };
-      setItems((prev) => [newItem, ...prev]);
+      createItem(itemData);
       // New wishes land at the top of the Journal; say so when it isn't the tab on screen
       if (currentTab !== 'feed') {
         notify(t('toast.addedPlans'), 'success', {
@@ -449,12 +457,25 @@ export default function App() {
     }
   };
 
-  // Siri already asked to confirm, so Start and Finish run as soon as the journal is loaded
+  // Siri already asked to confirm, so Save, Start and Finish run as soon as the journal is loaded
   useEffect(() => {
     if (!isHydrated || pendingVoice.length === 0) return;
     const [command, ...rest] = pendingVoice;
     setPendingVoice(rest);
     if (command.action === 'add') return;
+    if (command.action === 'save') {
+      // SiriKit saves without the form, so verbs that need a reminder (Pay, Remember) open the form instead
+      const categoryId = command.categoryId ?? 'do';
+      if (REMINDER_DEFAULTS[categoryId]) {
+        setQueuedDrafts((prev) => [...prev, { title: command.title, categoryId }]);
+      } else {
+        createItem({ title: command.title, categoryId });
+        notify(t('siri.added', { title: command.title }), 'success', {
+          action: { label: t('actions.open'), onAction: () => setCurrentTab('feed') },
+        });
+      }
+      return;
+    }
     const item = items.find((i) => i.id === command.id);
     if (!item) {
       notify(t('siri.missing'), 'info');

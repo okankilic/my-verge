@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import Intents
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -31,6 +32,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+    }
+
+    // SiriKit Lists ("Add buy milk to Wishcrumbs") is handled in the app itself; see SiriListsHandler.swift
+    func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
+        if intent is INAddTasksIntent || intent is INSetTaskAttributeIntent {
+            return SiriListsHandler()
+        }
+        return nil
     }
 
     func application(_ application: UIApplication,

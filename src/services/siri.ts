@@ -2,22 +2,28 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { PLAN_TYPES, PlanType } from '../types';
 import { isNative } from './platform';
 
-// What Siri asked for. ios/App/App/SiriIntents.swift builds these; siri.md lists the phrases
+// What Siri asked for. ios/App/App/SiriIntents.swift (App Intents) builds add, start and finish;
+// SiriListsHandler.swift (SiriKit Lists, no Shortcuts app needed) builds save and finish. siri.md lists the phrases
 export type VoiceCommand =
   | { action: 'add'; title: string; categoryId?: string; type?: PlanType }
+  | { action: 'save'; title: string; categoryId?: string }
   | { action: 'start' | 'finish'; id: string };
 
 // Local native plugin: ios/App/App/SiriInboxPlugin.swift (iOS only; there's no Android side).
 // Commands wait natively until getPending takes them; voiceCommand only says that one has arrived.
+export type SiriStatus = 'authorized' | 'denied' | 'restricted' | 'notDetermined';
+
 interface SiriInboxPlugin {
   getPending(): Promise<{ items: Record<string, unknown>[] }>;
   plansChanged(): Promise<void>;
+  siriStatus(): Promise<{ status: SiriStatus }>;
+  requestSiri(): Promise<{ status: SiriStatus }>;
   addListener(event: 'voiceCommand', cb: () => void): Promise<{ remove: () => Promise<void> }>;
 }
 
 const SiriInbox = registerPlugin<SiriInboxPlugin>('SiriInbox');
 
-const isSiriAvailable = () => isNative && Capacitor.getPlatform() === 'ios';
+export const isSiriAvailable = () => isNative && Capacitor.getPlatform() === 'ios';
 
 const str = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -28,6 +34,10 @@ function toCommand(raw: Record<string, unknown>): VoiceCommand | null {
   if (action === 'add') {
     const type = PLAN_TYPES.find((p) => p === raw.type);
     return { action, title: str(raw.title) ?? '', categoryId: str(raw.categoryId), type };
+  }
+  if (action === 'save') {
+    const title = str(raw.title);
+    return title ? { action, title, categoryId: str(raw.categoryId) } : null;
   }
   if (action === 'start' || action === 'finish') {
     const id = str(raw.id);
@@ -61,4 +71,24 @@ export function onVoiceCommand(cb: (command: VoiceCommand) => void): () => void 
 export function notifyPlansChanged(): void {
   if (!isSiriAvailable()) return;
   SiriInbox.plansChanged().catch(() => {});
+}
+
+// Whether SiriKit ("Add buy milk to Wishcrumbs") may run; null off iOS
+export async function getSiriStatus(): Promise<SiriStatus | null> {
+  if (!isSiriAvailable()) return null;
+  try {
+    return (await SiriInbox.siriStatus()).status;
+  } catch {
+    return null;
+  }
+}
+
+// Shows iOS's Siri permission prompt (once; afterwards it only reports the answer)
+export async function requestSiri(): Promise<SiriStatus | null> {
+  if (!isSiriAvailable()) return null;
+  try {
+    return (await SiriInbox.requestSiri()).status;
+  } catch {
+    return null;
+  }
 }

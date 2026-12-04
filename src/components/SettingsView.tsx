@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Volume2, RefreshCw, X } from 'lucide-react';
+import { Bell, Mic, Volume2, RefreshCw, X } from 'lucide-react';
 import { BucketItem, CategoryDefinition } from '../types';
 import { ThemePreference } from '../services/storage';
 import { DEFAULT_CATEGORIES } from '../data/categories';
@@ -10,6 +10,7 @@ import {
 } from '../services/notifications';
 import { deleteAttachmentBlobs } from '../services/attachments';
 import { notify } from '../services/dialogs';
+import { SiriStatus, getSiriStatus, requestSiri } from '../services/siri';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
 import { InlineConfirm } from './InlineConfirm';
 import { LOCALES, LOCALE_NAMES, LanguagePreference, t } from '../i18n';
@@ -48,9 +49,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [notificationState, setNotificationState] = useState<string>('unsupported');
   const [isConfirmingReset, setIsConfirmingReset] = useState(false);
 
+  // SiriKit permission (iOS only); null hides the Siri row
+  const [siriStatus, setSiriStatus] = useState<SiriStatus | null>(null);
+
   useEffect(() => {
     getNotificationPermission().then(setNotificationState);
+    getSiriStatus().then(setSiriStatus);
   }, []);
+
+  const handleEnableSiri = async () => {
+    const res = await requestSiri();
+    if (res) setSiriStatus(res);
+  };
 
   const handleEnableNotifications = async () => {
     const res = await requestNotificationPermission();
@@ -196,6 +206,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </button>
             )}
           </div>
+
+          {/* Siri (iOS): SiriKit adds and finishes plans without the Shortcuts app */}
+          {siriStatus && (
+            <div className="bg-card border border-ink/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h4 className="text-xs font-semibold text-ink">{t('settings.siri')}</h4>
+                <p className="text-[11px] text-ink/60 mt-0.5">
+                  {siriStatus === 'authorized'
+                    ? t('settings.siriOn')
+                    : siriStatus === 'notDetermined'
+                      ? t('settings.siriHint')
+                      : t('settings.siriDenied')}
+                </p>
+              </div>
+              {siriStatus === 'notDetermined' && (
+                <button
+                  onClick={handleEnableSiri}
+                  className="min-h-[44px] px-3.5 py-1.5 text-xs font-semibold bg-ink text-paper rounded-xl hover:bg-ink/85 transition-colors flex items-center gap-1.5 shrink-0"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  <span>{t('actions.enable')}</span>
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Sound Chime Preview */}
           <div className="bg-card border border-ink/10 rounded-2xl p-4 flex items-center justify-between gap-3">
