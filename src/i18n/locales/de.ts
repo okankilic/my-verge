@@ -76,7 +76,6 @@ export const de: Catalog = {
   "search.close": "Suche schließen",
   "search.placeholder": "Pläne, Orte, Autoren suchen…",
   "search.label": "Alle Pläne durchsuchen",
-  "search.clear": "Suche leeren",
 
   "empty.clearHint": "Oder setz die Filter zurück, um den Rest zu sehen.",
   "empty.clearLabel": "Suche und Kategorie zurücksetzen",

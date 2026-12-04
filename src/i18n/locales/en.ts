@@ -87,7 +87,6 @@ export const en = {
   "search.close": "Close search",
   "search.placeholder": "Search plans, places, authors…",
   "search.label": "Search all plans",
-  "search.clear": "Clear search",
 
   // Empty states
   "empty.clearHint": "Or clear the filters to see the rest.",

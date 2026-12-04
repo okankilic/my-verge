@@ -76,7 +76,6 @@ export const es: Catalog = {
   "search.close": "Cerrar búsqueda",
   "search.placeholder": "Busca planes, lugares, autores…",
   "search.label": "Buscar en todos los planes",
-  "search.clear": "Borrar búsqueda",
 
   "empty.clearHint": "O quita los filtros para ver el resto.",
   "empty.clearLabel": "Borrar búsqueda y categoría",

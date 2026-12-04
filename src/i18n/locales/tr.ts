@@ -78,7 +78,6 @@ export const tr: Catalog = {
   "search.close": "Aramayı kapat",
   "search.placeholder": "Plan, yer, yazar ara…",
   "search.label": "Tüm planlarda ara",
-  "search.clear": "Aramayı temizle",
 
   "empty.clearHint": "Ya da geri kalanını görmek için filtreleri temizle.",
   "empty.clearLabel": "Aramayı ve kategoriyi temizle",

@@ -44,7 +44,12 @@ export const TopNav: React.FC<TopNavProps> = ({
       style={{ paddingTop: 'calc(0.625rem + env(safe-area-inset-top))' }}
     >
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 md:gap-8">
-        {/* Zone 1: brand mark, wordmark and tagline */}
+        {/* Zone 1: brand mark, wordmark and tagline; the search box takes its place while search is open */}
+        {isSearchOpen ? (
+          <div className="flex-1 min-w-0">
+            <SearchBar value={searchQuery} onChange={onSearchChange} onClose={onCloseSearch} />
+          </div>
+        ) : (
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={() => onTabChange('feed')}
@@ -67,6 +72,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             </span>
           </button>
         </div>
+        )}
 
         {/* Zone 2: Navigation text links (Desktop / Tablet) */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ink/70">
@@ -169,10 +175,6 @@ export const TopNav: React.FC<TopNavProps> = ({
           </button>
         </div>
       </div>
-
-      {isSearchOpen && (
-        <SearchBar value={searchQuery} onChange={onSearchChange} onClose={onCloseSearch} />
-      )}
     </header>
   );
 };

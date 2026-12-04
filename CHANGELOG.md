@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.11.2 — 2026-12-04
+- Open the search box in the header row in place of the brand
+
 ## 1.11.1 — 2026-12-04
 - Skip the star rating when finishing Pay, Remember, Buy, Call and Give plans, tasks and routines
 
