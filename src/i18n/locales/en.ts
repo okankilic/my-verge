@@ -206,6 +206,8 @@ export const en = {
   "form.routineHint": "Routines repeat, so pick how often.",
   "filter.type": "Filter by kind",
   "filter.typeAll": "All",
+  "filter.category": "Filter by category",
+  "filter.categoryTitle": "Category",
   "type.plan": "Plan",
   "type.task": "Task",
   "type.routine": "Routine",

@@ -11,7 +11,7 @@ const category = (verb: string, icon: string, accentColor: string): CategoryDefi
   keepInVault: KEEP_IN_VAULT_VERBS.has(verb),
 });
 
-// Every verb is a built-in category, each with its fixed Lucide icon, in the order the form and ribbon show them:
+// Every verb is a built-in category, each with its fixed Lucide icon, in the order the form and category filter show them:
 // going out, culture, growing, people, then life admin. Go stays first since it's the form's default
 export const DEFAULT_CATEGORIES: CategoryDefinition[] = [
   category('Go', 'Compass', '#B45309'), // amber/terracotta

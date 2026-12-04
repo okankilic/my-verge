@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.9.0 — 2026-12-04
+- Turn the category filter into a dropdown that opens a sheet
+
 ## 1.8.0 — 2026-12-04
 - Start new plans in the device region's currency and drop it from Settings
 

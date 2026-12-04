@@ -12,7 +12,7 @@ import { MessageKey, formatDate, t } from '../i18n';
 interface VaultViewProps {
   items: BucketItem[];
   categories: CategoryDefinition[];
-  // The Vault's ribbon pick; a single category also lists its plans by status
+  // The Vault's category pick; a single category also lists its plans by status
   selectedCategoryId: string;
   onSelectCategory: (id: string) => void;
   onSelect: (item: BucketItem) => void;
@@ -31,7 +31,7 @@ export const keptCategoryIds = (categories: CategoryDefinition[]) =>
   new Set(categories.filter((c) => c.keepInVault).map((c) => c.id));
 
 // Active and finished wishes in a category switched on in Settings; archived ones never show.
-// App.tsx uses this for the category ribbon counts, so they match what the Vault sums up.
+// App.tsx uses this for the category filter counts, so they match what the Vault sums up.
 export const isInVault = (i: BucketItem, keptIds: Set<string>) =>
   keptIds.has(i.categoryId) && (i.status === 'active' || i.status === 'completed');
 

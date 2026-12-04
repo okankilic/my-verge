@@ -49,7 +49,7 @@ export const TypePicker: React.FC<{ value: PlanType; onChange: (type: PlanType) 
   </div>
 );
 
-// All / Plan / Task / Routine filter under the category ribbon; undefined is All
+// All / Plan / Task / Routine filter under the category filter; undefined is All
 export const TypeFilter: React.FC<{
   selectedType?: PlanType;
   onSelectType: (type: PlanType | undefined) => void;

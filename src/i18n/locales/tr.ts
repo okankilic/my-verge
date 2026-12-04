@@ -187,6 +187,8 @@ export const tr: Catalog = {
   "form.routineHint": "Rutinler tekrar eder, ne sıklıkta olacağını seç.",
   "filter.type": "Türe göre süz",
   "filter.typeAll": "Tümü",
+  "filter.category": "Kategoriye göre filtrele",
+  "filter.categoryTitle": "Kategori",
   "type.plan": "Plan",
   "type.task": "Görev",
   "type.routine": "Rutin",

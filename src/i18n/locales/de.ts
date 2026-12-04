@@ -185,6 +185,8 @@ export const de: Catalog = {
   "form.routineHint": "Routinen wiederholen sich – wähl einfach, wie oft.",
   "filter.type": "Nach Art filtern",
   "filter.typeAll": "Alle",
+  "filter.category": "Nach Kategorie filtern",
+  "filter.categoryTitle": "Kategorie",
   "type.plan": "Plan",
   "type.task": "Aufgabe",
   "type.routine": "Routine",

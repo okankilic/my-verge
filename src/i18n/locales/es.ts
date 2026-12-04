@@ -185,6 +185,8 @@ export const es: Catalog = {
   "form.routineHint": "Las rutinas se repiten: elige cada cuánto.",
   "filter.type": "Filtrar por tipo",
   "filter.typeAll": "Todos",
+  "filter.category": "Filtrar por categoría",
+  "filter.categoryTitle": "Categoría",
   "type.plan": "Plan",
   "type.task": "Tarea",
   "type.routine": "Rutina",

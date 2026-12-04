@@ -51,7 +51,7 @@ import { formatMoney, newExpense, stampCurrency, wishCurrency } from './utils/ex
 import { TopNav } from './components/TopNav';
 import { BottomTabBar } from './components/BottomTabBar';
 import { FloatingActions } from './components/FloatingActions';
-import { CategoryRibbon } from './components/CategoryRibbon';
+import { CategoryFilter } from './components/CategoryFilter';
 import { TypeFilter } from './components/PlanTypeControls';
 import { EmptyState } from './components/EmptyState';
 import { JournalList } from './components/JournalList';
@@ -108,6 +108,7 @@ export default function App() {
   const [isSerendipityOpen, setIsSerendipityOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isVaultRangeOpen, setIsVaultRangeOpen] = useState(false);
+  const [isCategoryPickerOpen, setIsCategoryPickerOpen] = useState(false);
   const [isHorizonRangeOpen, setIsHorizonRangeOpen] = useState(false);
 
   // Desktop Mobile Frame Toggle
@@ -608,7 +609,7 @@ export default function App() {
   // A plan still ahead: not started (Now) and not done (Moments)
   const isUpcoming = (item: BucketItem) => item.status === 'active' && !item.startedAt;
 
-  // Items each tab lists, so the category ribbon counts match what the tab shows
+  // Items each tab lists, so the category filter counts match what the tab shows
   const inTabScope = (item: BucketItem) => {
     switch (currentTab) {
       case 'feed':
@@ -805,13 +806,16 @@ export default function App() {
             </div>
           )}
 
-          {/* Global Category Ribbon */}
+          {/* Global category filter */}
           <div className="mb-3">
-            <CategoryRibbon
+            <CategoryFilter
               categories={categories}
               selectedCategoryId={selectedCategoryId}
               onSelectCategory={setSelectedCategoryId}
               countsByCategory={countsByCategory}
+              isOpen={isCategoryPickerOpen}
+              onOpen={() => setIsCategoryPickerOpen(true)}
+              onClose={() => setIsCategoryPickerOpen(false)}
             />
             {(hasTypedInScope || selectedType) && (
               <TypeFilter selectedType={selectedType} onSelectType={setSelectedType} />
