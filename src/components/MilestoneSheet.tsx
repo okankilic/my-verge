@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Trophy, Star } from 'lucide-react';
 import { BucketItem } from '../types';
 import { Sheet } from './Sheet';
-import { HideInMemoriesSwitch } from './KeepInVaultSwitch';
+import { MomentsSwitch } from './KeepInVaultSwitch';
 import { ExpenseList } from './ExpenseList';
 import { wishCurrency } from '../utils/expenses';
 import { toLocalDate, withLocalDay } from '../utils/localDate';
@@ -155,7 +155,7 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
           />
 
           {/* Applies at once, not on close */}
-          <HideInMemoriesSwitch checked={Boolean(item.hiddenInMemories)} onToggle={() => onToggleHide(item)} />
+          <MomentsSwitch item={item} onToggle={() => onToggleHide(item)} />
 
           <div className="pt-2 flex items-center justify-end gap-3">
             <button

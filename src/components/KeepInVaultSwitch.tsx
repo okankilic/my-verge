@@ -1,5 +1,7 @@
 import React from 'react';
-import { EyeOff, LucideIcon } from 'lucide-react';
+import { Eye, EyeOff, LucideIcon } from 'lucide-react';
+import { BucketItem } from '../types';
+import { canBeInMoments } from '../utils/moments';
 import { t } from '../i18n';
 
 interface SettingSwitchProps {
@@ -63,3 +65,24 @@ export const HideInMemoriesSwitch: React.FC<SwitchProps> = (props) => (
     offText={t('hide.off')}
   />
 );
+
+// For tasks: they stay off Moments unless switched on here
+export const ShowInMemoriesSwitch: React.FC<SwitchProps> = (props) => (
+  <SettingSwitch
+    {...props}
+    icon={Eye}
+    label={t('show.label')}
+    onText={t('show.on')}
+    offText={t('show.off')}
+  />
+);
+
+// The Moments switch a finished wish gets: Hide for plans, Show for tasks, none for routines
+export const MomentsSwitch: React.FC<{ item: BucketItem; onToggle: () => void }> = ({ item, onToggle }) => {
+  if (!canBeInMoments(item)) return null;
+  return item.type === 'task' ? (
+    <ShowInMemoriesSwitch checked={!item.hiddenInMemories} onToggle={onToggle} />
+  ) : (
+    <HideInMemoriesSwitch checked={Boolean(item.hiddenInMemories)} onToggle={onToggle} />
+  );
+};

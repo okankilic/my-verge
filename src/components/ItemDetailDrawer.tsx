@@ -28,7 +28,7 @@ import { externalLinkProps } from '../services/platform';
 import { shareItem } from '../services/shareOut';
 import { isReminderDue as isDue, reminderNextAt } from '../services/notifications';
 import { Sheet } from './Sheet';
-import { HideInMemoriesSwitch } from './KeepInVaultSwitch';
+import { MomentsSwitch } from './KeepInVaultSwitch';
 import { ItemMediaStrip } from './ItemMediaStrip';
 import { StepList } from './StepList';
 import { ExpenseList } from './ExpenseList';
@@ -400,10 +400,7 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
           )}
 
           {isCompleted && (
-            <HideInMemoriesSwitch
-              checked={Boolean(item.hiddenInMemories)}
-              onToggle={() => onToggleHiddenInMemories(item)}
-            />
+            <MomentsSwitch item={item} onToggle={() => onToggleHiddenInMemories(item)} />
           )}
         </div>
 

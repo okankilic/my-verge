@@ -6,7 +6,7 @@ export const de: Catalog = {
   "boot.failedTitle": "Dein Tagebuch ließ sich gerade nicht öffnen",
   "boot.failedHint": "Deine Pläne sind weiter auf diesem Gerät gespeichert. Nochmal versuchen?",
 
-  "nav.plans": "Pläne",
+  "nav.plans": "Pfad",
   "nav.horizon": "Horizont",
   "nav.now": "Jetzt",
   "nav.moments": "Momente",
@@ -50,7 +50,7 @@ export const de: Catalog = {
   "prep.left": { one: "Noch {count} Vorbereitung offen.", other: "Noch {count} Vorbereitungen offen." },
 
   "toast.keptCopy": "Deine gespeicherten Pläne ließen sich nicht öffnen, deshalb startest du vorerst neu. Eine Kopie ist sicher auf diesem Gerät abgelegt.",
-  "toast.addedPlans": "Zu deinen Plänen hinzugefügt!",
+  "toast.addedPlans": "Zu deinem Pfad hinzugefügt!",
   "toast.didIt": "Geschafft: „{title}“!",
   "siri.missing": "Diesen Plan gibt es nicht mehr. Magst du einen anderen wählen?",
   "toast.started": "„{title}“ ist jetzt unter Jetzt. Viel Freude!",
@@ -93,7 +93,7 @@ export const de: Catalog = {
   "empty.momentsTitle": "Hier beginnen deine Momente",
   "empty.momentsHint": "Tippe bei einem Plan auf {icon}, sobald er erledigt ist, und halte den Moment fest.",
   "empty.momentsHiddenTitle": "Deine Momente sind gut verstaut",
-  "empty.momentsHiddenHint": "Sie sind alle ausgeblendet. Öffne unten einen und schalte „In Momenten ausblenden“ aus, um ihn zurückzuholen.",
+  "empty.momentsHiddenHint": "Sie sind alle verstaut. Öffne unten einen, um ihn zurück in deine Zeitleiste zu holen.",
   "empty.vaultTitle": "Dein Tresor ist bereit zum Füllen",
   "empty.vaultHint": "Pläne aus den Kategorien, die du in den Einstellungen wählst, erscheinen hier.",
   "empty.vaultRangeTitle": "{range}: bereit zum Füllen",
@@ -285,6 +285,9 @@ export const de: Catalog = {
   "hide.label": "In Momenten ausblenden",
   "hide.on": "Erscheint nicht in deiner Momente-Zeitleiste.",
   "hide.off": "Erscheint in deiner Momente-Zeitleiste.",
+  "show.label": "In Momenten zeigen",
+  "show.on": "Erscheint in deiner Momente-Zeitleiste.",
+  "show.off": "Erscheint nicht in deiner Momente-Zeitleiste.",
 
   "settings.title": "Einstellungen",
   "settings.appearance": "Darstellung",

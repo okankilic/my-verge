@@ -11,7 +11,7 @@ export const en = {
   "boot.failedHint": "Your plans are still saved on this device. Try again?",
 
   // Tabs
-  "nav.plans": "Plans",
+  "nav.plans": "Trail",
   "nav.horizon": "Horizon",
   "nav.now": "Now",
   "nav.moments": "Moments",
@@ -58,7 +58,7 @@ export const en = {
 
   // Toasts
   "toast.keptCopy": "Your saved plans couldn't be opened, so you're starting fresh for now. A copy is kept safe on this device.",
-  "toast.addedPlans": "Added to your Plans!",
+  "toast.addedPlans": "Added to your Trail!",
   "toast.didIt": "You did it: \"{title}\"!",
   "siri.missing": "That plan isn't here anymore. Pick another?",
   "toast.started": "\"{title}\" is on Now. Enjoy!",
@@ -97,7 +97,7 @@ export const en = {
   "empty.journalTitle": "Ready for your next plan",
   "empty.journalHint": "Tap New to add one.",
   "empty.nowTitle": "Ready when you are",
-  "empty.nowHint": "Tap {icon} on any of your Plans to start it.",
+  "empty.nowHint": "Tap {icon} on any of your plans to start it.",
   "empty.horizonTitle": "All clear for now",
   "empty.horizonHint": "Add a plan and it shows up here, dated ones first.",
   "empty.horizonRangeTitle": "{range} is all clear",
@@ -105,7 +105,7 @@ export const en = {
   "empty.momentsTitle": "Your moments start here",
   "empty.momentsHint": "Tap {icon} on a plan when it's done to keep the moment.",
   "empty.momentsHiddenTitle": "Your moments are tucked away",
-  "empty.momentsHiddenHint": "They're all hidden. Open one below and switch off Hide in Moments to bring it back.",
+  "empty.momentsHiddenHint": "They're all tucked away. Open one below to bring it back to your timeline.",
   "empty.vaultTitle": "Your Vault is ready to fill",
   "empty.vaultHint": "Plans from the categories you pick in Settings show up here.",
   "empty.vaultRangeTitle": "{range} is ready to fill",
@@ -311,6 +311,9 @@ export const en = {
   "hide.label": "Hide in Moments",
   "hide.on": "Stays off your Moments timeline.",
   "hide.off": "Shows on your Moments timeline.",
+  "show.label": "Show in Moments",
+  "show.on": "Shows on your Moments timeline.",
+  "show.off": "Stays off your Moments timeline.",
 
   // Settings
   "settings.title": "Settings",

@@ -44,6 +44,7 @@ import { onSharedContent, toDraft } from './services/shareInbox';
 import { VoiceCommand, notifyPlansChanged, onVoiceCommand } from './services/siri';
 import { notify } from './services/dialogs';
 import { photoKey } from './utils/photoKey';
+import { isInMoments } from './utils/moments';
 import { newStep, stepProgress, toggleStep } from './utils/steps';
 import { formatMoney, newExpense, stampCurrency, wishCurrency } from './utils/expenses';
 
@@ -351,6 +352,7 @@ export default function App() {
     if (item.status === 'completed') return;
     notify(t('toast.didIt', { title: item.title }), 'success');
     const nowIso = new Date().toISOString();
+    const hiddenInMemories = item.type === 'task';
 
     try {
       confetti({
@@ -372,22 +374,25 @@ export default function App() {
               status: 'completed',
               startedAt: undefined,
               completedAt: nowIso,
-              // Every finish starts on the Memories timeline; the sheet's switch can hide it
-              hiddenInMemories: false,
+              // Plans start on the Memories timeline and tasks off it; the sheet's switch flips it
+              hiddenInMemories,
               updatedAt: nowIso,
             }
           : i
       )
     );
 
-    setCelebratingItem({
-      ...item,
-      status: 'completed',
-      startedAt: undefined,
-      completedAt: nowIso,
-      hiddenInMemories: false,
-    });
-    setIsMilestoneOpen(true);
+    // Routines finish quietly: no sheet, and they never join Moments
+    if (item.type !== 'routine') {
+      setCelebratingItem({
+        ...item,
+        status: 'completed',
+        startedAt: undefined,
+        completedAt: nowIso,
+        hiddenInMemories,
+      });
+      setIsMilestoneOpen(true);
+    }
     if (viewingItem?.id === item.id) {
       setViewingItem(null);
     }
@@ -634,7 +639,7 @@ export default function App() {
       case 'vault':
         return isInVault(item, keptIds) && isInRange(vaultDate(item), vaultRange);
       case 'milestones':
-        return item.status === 'completed' && !item.hiddenInMemories;
+        return isInMoments(item);
       default:
         return false;
     }

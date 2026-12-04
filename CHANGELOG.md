@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.13.0 — 2026-12-04
+- Keep finished tasks off Moments unless shown, finish routines quietly, and label the Journal Trail
+
 ## 1.12.0 — 2026-12-04
 - Add a floating Filter button under Search that shows or hides the filter row
 

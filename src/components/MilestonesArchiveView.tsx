@@ -9,6 +9,7 @@ import { EmptyState } from './EmptyState';
 import { formatDate, t } from '../i18n';
 import { tRich } from '../i18n/rich';
 import { TypeBadge } from './PlanTypeControls';
+import { isInMoments, isHiddenFromMoments } from '../utils/moments';
 
 interface MilestonesArchiveViewProps {
   items: BucketItem[];
@@ -37,9 +38,9 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
   onClearFilters,
 }) => {
   const [showHidden, setShowHidden] = useState(false);
-  const finishedItems = items.filter((item) => item.status === 'completed');
-  const accomplishedItems = finishedItems.filter((item) => !item.hiddenInMemories);
-  const hiddenItems = finishedItems.filter((item) => item.hiddenInMemories);
+  // Routines never show here; tasks only once switched on (see utils/moments)
+  const accomplishedItems = items.filter(isInMoments);
+  const hiddenItems = items.filter(isHiddenFromMoments);
 
   // Sort by completedAt descending
   accomplishedItems.sort((a, b) => {
