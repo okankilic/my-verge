@@ -1,4 +1,4 @@
-import { CategoryDefinition, RecurrenceType } from '../types';
+import { BucketItem, CategoryDefinition, RecurrenceType } from '../types';
 
 // Verbs whose finished wishes are kept in the Vault unless the user changes it in Settings
 export const KEEP_IN_VAULT_VERBS = new Set(['Read', 'Watch', 'Buy']);
@@ -30,6 +30,12 @@ export const DEFAULT_CATEGORIES: CategoryDefinition[] = [
   category('Do', 'ListChecks', '#57534E'), // stone
   category('Remember', 'Feather', '#7C3AED'), // violet ink
 ];
+
+// Verbs whose finished plans aren't rated with stars; tasks and routines aren't either
+export const UNRATED_VERBS = new Set(['pay', 'remember', 'buy', 'call', 'give']);
+
+export const isRateable = (item: Pick<BucketItem, 'categoryId' | 'type'>): boolean =>
+  !UNRATED_VERBS.has(item.categoryId) && (item.type ?? 'plan') === 'plan';
 
 export const CATEGORY_VERB_ICONS: Record<string, string> = Object.fromEntries(
   DEFAULT_CATEGORIES.map((cat) => [cat.verb, cat.icon])

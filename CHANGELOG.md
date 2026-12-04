@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.11.1 — 2026-12-04
+- Skip the star rating when finishing Pay, Remember, Buy, Call and Give plans, tasks and routines
+
 ## 1.11.0 — 2026-12-04
 - Let a finished plan's done date be changed in the finish sheet
 

@@ -6,6 +6,7 @@ import { HideInMemoriesSwitch } from './KeepInVaultSwitch';
 import { ExpenseList } from './ExpenseList';
 import { wishCurrency } from '../utils/expenses';
 import { toLocalDate, withLocalDay } from '../utils/localDate';
+import { isRateable } from '../data/categories';
 import { t } from '../i18n';
 
 interface MilestoneSheetProps {
@@ -77,7 +78,8 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
 
         {/* Not a form: ExpenseList opens ExpenseSheet (a form) inside it, and Sheet is not a portal */}
         <div className="space-y-4">
-          {/* Milestone Star Rating */}
+          {/* Milestone Star Rating, only for plans worth rating (isRateable) */}
+          {isRateable(item) && (
           <div className="text-center">
             <label className="block text-xs uppercase tracking-wider text-ink/60 font-semibold mb-2">
               {t('milestone.rating')}
@@ -100,6 +102,7 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
               ))}
             </div>
           </div>
+          )}
 
           {/* When it was done; saved on close like the stars and note */}
           <div>
