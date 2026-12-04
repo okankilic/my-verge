@@ -67,6 +67,10 @@ export interface WishExpense {
 
 export const EXPENSE_NOTE_MAX_LENGTH = 60;
 
+// What kind of plan an item is; a routine always has a repeating reminder (the form enforces it)
+export type PlanType = 'plan' | 'task' | 'routine';
+export const PLAN_TYPES: PlanType[] = ['plan', 'task', 'routine'];
+
 export interface BucketItem {
   id: string;
   categoryId: string;
@@ -74,6 +78,7 @@ export interface BucketItem {
   title: string;
   description: string;
   priority: PriorityLevel;
+  type: PlanType;
   targetDate?: string;
   location?: LocationInfo;
   budget?: BudgetInfo;

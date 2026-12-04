@@ -1,5 +1,5 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import { BucketItem, BudgetInfo, CategoryDefinition, ReminderConfig, WishStep } from '../types';
+import { BucketItem, BudgetInfo, CategoryDefinition, PLAN_TYPES, ReminderConfig, WishStep } from '../types';
 import { DEFAULT_CURRENCY, LEGACY_CURRENCY_SYMBOLS, isCurrencyCode } from '../data/currencies';
 import { LanguagePreference, isLocale } from '../i18n';
 import { LEGACY_PRESET_PATHS } from '../data/presetPhotos';
@@ -130,6 +130,7 @@ function cleanSteps(raw: unknown): WishStep[] | undefined {
 // Preset photos saved under their old dev-only paths move to their public/presets ones, captions included.
 // Malformed steps (in either checklist) and expenses are dropped.
 // The budget's old currency symbol moves to the wish as an ISO code; invalid codes are dropped.
+// Items without a known type (plan, task, routine) become plans.
 // Entries that aren't objects are dropped, and photos that aren't a list of strings are cleaned, so one damaged entry can't break loading.
 export function normalizeItems<T extends BucketItem>(raw: T[]): BucketItem[] {
   return raw.filter(isRecord).map((entry) => {
@@ -198,6 +199,7 @@ export function normalizeItems<T extends BucketItem>(raw: T[]): BucketItem[] {
         : [];
       item.expenses = expenses.length > 0 ? expenses : undefined;
     }
+    if (!PLAN_TYPES.includes(item.type)) item.type = 'plan';
     return item;
   });
 }

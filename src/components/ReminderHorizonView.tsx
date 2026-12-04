@@ -15,6 +15,7 @@ import { targetDateTime } from '../utils/targetDate';
 import { HORIZON_RANGES, TimeRange, rangeLabel } from '../utils/timeRange';
 import { TimeRangeFilter } from './TimeRangeFilter';
 import { MessageKey, formatDate, formatDateTime, formatTime, t } from '../i18n';
+import { TypeBadge } from './PlanTypeControls';
 
 interface ReminderHorizonViewProps {
   items: BucketItem[];
@@ -182,6 +183,7 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
               <span className="shrink-0 text-[11px] uppercase tracking-wider text-ink/60 font-semibold leading-tight">
                 {categoryLabel(cat, item.categoryId)}
               </span>
+              <TypeBadge type={item.type} />
             </div>
           </div>
           <h4 className="font-serif-journal text-[15px] sm:text-base font-medium tracking-tight text-ink leading-snug line-clamp-2">

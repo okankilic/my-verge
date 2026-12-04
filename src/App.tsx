@@ -13,6 +13,7 @@ import {
 import {
   BucketItem,
   CategoryDefinition,
+  PlanType,
   ViewTab,
   WishExpense,
   WishStep,
@@ -52,6 +53,7 @@ import { TopNav } from './components/TopNav';
 import { BottomTabBar } from './components/BottomTabBar';
 import { FloatingActions } from './components/FloatingActions';
 import { CategoryRibbon } from './components/CategoryRibbon';
+import { TypeFilter } from './components/PlanTypeControls';
 import { EmptyState } from './components/EmptyState';
 import { JournalList } from './components/JournalList';
 import { ItemDetailDrawer } from './components/ItemDetailDrawer';
@@ -85,6 +87,11 @@ export default function App() {
   const selectedCategoryId = categoryByTab[currentTab] ?? 'all';
   const setSelectedCategoryId = (id: string, tab: ViewTab = currentTab) =>
     setCategoryByTab((prev) => ({ ...prev, [tab]: id }));
+  // Each tab also keeps its own type pick (plan, task, routine); undefined is All
+  const [typeByTab, setTypeByTab] = useState<Partial<Record<ViewTab, PlanType>>>({});
+  const selectedType = typeByTab[currentTab];
+  const setSelectedType = (type: PlanType | undefined) =>
+    setTypeByTab((prev) => ({ ...prev, [currentTab]: type }));
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   // The Vault's time filter, in memory only like the category picks
@@ -289,6 +296,7 @@ export default function App() {
         title: itemData.title || t('form.untitled'),
         description: itemData.description || '',
         priority: itemData.priority || 'someday',
+        type: itemData.type || 'plan',
         targetDate: itemData.targetDate,
         location: itemData.location,
         budget: itemData.budget,
@@ -395,6 +403,9 @@ export default function App() {
       const pick = prev.inprogress;
       return pick && pick !== 'all' && pick !== item.categoryId ? { ...prev, inprogress: undefined } : prev;
     });
+    setTypeByTab((prev) =>
+      prev.inprogress && prev.inprogress !== item.type ? { ...prev, inprogress: undefined } : prev
+    );
     setViewingItem((prev) => (prev?.id === item.id ? null : prev));
     setFocusedNowId(item.id);
 
@@ -595,23 +606,33 @@ export default function App() {
     }
   };
 
-  // Dynamic counts
+  // Plans the current tab lists before its category pick, used to show the type filter only when it matters
+  const hasTypedInScope = useMemo(
+    () => searchedItems.some((item) => item.type !== 'plan' && inTabScope(item)),
+    [searchedItems, currentTab, vaultRange, horizonRange, keptIds]
+  );
+
+  // Dynamic counts (they follow the tab's type pick, so they match the list)
   const countsByCategory = useMemo(() => {
     const counts: Record<string, number> = { all: 0 };
     searchedItems.forEach((item) => {
-      if (inTabScope(item)) {
+      if (inTabScope(item) && (!selectedType || item.type === selectedType)) {
         counts['all'] = (counts['all'] || 0) + 1;
         counts[item.categoryId] = (counts[item.categoryId] || 0) + 1;
       }
     });
     return counts;
-  }, [searchedItems, currentTab, vaultRange, horizonRange, keptIds]);
+  }, [searchedItems, currentTab, vaultRange, horizonRange, keptIds, selectedType]);
 
   // Global category filter: every tab renders from these items
   const filteredItems = useMemo(() => {
-    if (selectedCategoryId === 'all') return searchedItems;
-    return searchedItems.filter((item) => item.categoryId === selectedCategoryId);
-  }, [searchedItems, selectedCategoryId]);
+    if (selectedCategoryId === 'all' && !selectedType) return searchedItems;
+    return searchedItems.filter(
+      (item) =>
+        (selectedCategoryId === 'all' || item.categoryId === selectedCategoryId) &&
+        (!selectedType || item.type === selectedType)
+    );
+  }, [searchedItems, selectedCategoryId, selectedType]);
 
   // Vault items within the picked time; the year picks come from every Vault wish
   const vaultItems = useMemo(
@@ -661,11 +682,12 @@ export default function App() {
       .sort((a, b) => new Date(b.startedAt!).getTime() - new Date(a.startedAt!).getTime());
   }, [filteredItems]);
 
-  // Empty states offer Clear only while search or the tab's category pick hides plans
+  // Empty states offer Clear only while search or the tab's category or type pick hides plans
   const clearFilters =
-    selectedCategoryId !== 'all' || searchQuery.trim() !== ''
+    selectedCategoryId !== 'all' || selectedType || searchQuery.trim() !== ''
       ? () => {
           setSelectedCategoryId('all');
+          setSelectedType(undefined);
           setSearchQuery('');
         }
       : undefined;
@@ -767,6 +789,9 @@ export default function App() {
               onSelectCategory={setSelectedCategoryId}
               countsByCategory={countsByCategory}
             />
+            {(hasTypedInScope || selectedType) && (
+              <TypeFilter selectedType={selectedType} onSelectType={setSelectedType} />
+            )}
           </div>
 
           {/* TAB 1: STREAMLINED JOURNAL FEED */}
@@ -918,6 +943,7 @@ export default function App() {
             setCategories(newCats);
             // The selected categories may no longer exist
             setCategoryByTab({});
+            setTypeByTab({});
             setVaultRange('all');
             setHorizonRange('all');
             setActiveToastItem(null);

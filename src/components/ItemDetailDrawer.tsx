@@ -36,6 +36,7 @@ import { expenseTotal, formatMoney, wishCurrency } from '../utils/expenses';
 import { targetDateTime } from '../utils/targetDate';
 import { PlanConfirm, PlanConfirmKind } from './InlineConfirm';
 import { MessageKey, formatDate, formatDateTime, formatNumber, t } from '../i18n';
+import { TypeBadge } from './PlanTypeControls';
 
 const WHEN_LABELS: Record<PriorityLevel, MessageKey> = {
   someday: 'when.someday',
@@ -133,6 +134,7 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
               </span>
               <span>{categoryLabel(categoryDef, item.categoryId)}</span>
             </span>
+            <TypeBadge type={item.type} />
             <span aria-hidden="true">·</span>
             <span>
               {item.priority === 'until' && targetTime !== null

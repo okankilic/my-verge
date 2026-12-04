@@ -3,6 +3,7 @@ import { BucketItem, CategoryDefinition } from '../types';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
 import { ItemActions } from './ItemActions';
 import { StepCount } from './StepList';
+import { TypeBadge } from './PlanTypeControls';
 
 interface ItemRowProps {
   item: BucketItem;
@@ -45,6 +46,7 @@ export const ItemRow: React.FC<ItemRowProps> = ({
           <span className="shrink-0 text-[11px] uppercase tracking-wider text-ink/60 font-semibold leading-tight">
             {categoryName}
           </span>
+          <TypeBadge type={item.type} />
           {/* Prep left before starting; once started, only the steps count */}
           {item.status === 'active' && !item.startedAt && <StepCount steps={item.prepSteps} kind="prep" />}
           <StepCount steps={item.steps} />

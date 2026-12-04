@@ -9,6 +9,7 @@ import { StepList } from './StepList';
 import { EmptyState } from './EmptyState';
 import { formatDate, t } from '../i18n';
 import { tRich } from '../i18n/rich';
+import { TypeBadge } from './PlanTypeControls';
 
 interface InProgressViewProps {
   items: BucketItem[];
@@ -115,6 +116,7 @@ export const InProgressView: React.FC<InProgressViewProps> = ({
                 <span className="shrink-0 text-[11px] uppercase tracking-wider text-ink/60 font-semibold leading-tight">
                   {categoryLabel(cat, item.categoryId)}
                 </span>
+                <TypeBadge type={item.type} />
               </div>
             </div>
 

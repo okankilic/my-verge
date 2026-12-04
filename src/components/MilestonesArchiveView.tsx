@@ -8,6 +8,7 @@ import { ItemMediaStrip } from './ItemMediaStrip';
 import { EmptyState } from './EmptyState';
 import { formatDate, t } from '../i18n';
 import { tRich } from '../i18n/rich';
+import { TypeBadge } from './PlanTypeControls';
 
 interface MilestonesArchiveViewProps {
   items: BucketItem[];
@@ -135,6 +136,7 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
                                 {renderCategoryIcon(cat?.icon || item.categoryId, 'w-3.5 h-3.5')}
                                 <span>{categoryLabel(cat, item.categoryId)}</span>
                               </span>
+                              <TypeBadge type={item.type} />
                               <StepCount steps={item.steps} />
                             </div>
 

@@ -21,6 +21,7 @@ Plans from retired verbs move on load (`MERGED_VERBS`): Visit and See to Go, Tas
 - **No Horizon:** a new plan from a verb that doesn't list Horizon (Pay, Remember) saves as Someday. Editing a plan keeps its stored date.
 - **Horizon presets** (optional for every verb, starting on Someday; saved as an Until date): Today, Tomorrow, This week (its Sunday), This month (its last day), This year (Dec 31) plus In a year, In five years and In ten years (the same day 1, 5 or 10 years ahead, month ends clamped) each fill in a fixed date, shown in the Target date field where it can be changed; Pick a date sets your own, and Someday saves no date. Dated plans sit on the Horizon timeline and the rest in its Someday group.
 - **Required reminder:** Pay and Remember always have a reminder, with no on/off switch. A new plan (or switching to either verb) starts it with Repeat set to Monthly or Yearly and the next matching date; editing an older one without a reminder fills it in the same way. Leaving the verb on a new plan takes an untouched default back.
+- **Kind:** under the category grid a Plan / Task / Routine picker sets `type`. A routine always has a repeating reminder: its Reminder card has no switch and no Once, picking Routine turns it on (Daily, or the verb's default) or turns a one-off into the default repeat, and on a new plan switching back to Plan or Task takes an untouched default back. The Reminder card is shown for a routine on every verb.
 
 ## Example: a birthday
 

@@ -8,6 +8,7 @@ import {
 import {
   BucketItem,
   CategoryDefinition,
+  PlanType,
   RecurrenceType,
   WishStep,
 } from '../types';
@@ -18,6 +19,7 @@ import { newStep, toggleStep } from '../utils/steps';
 import { CURRENCIES } from '../data/currencies';
 import { currencySymbol } from '../utils/expenses';
 import { InlineConfirm } from './InlineConfirm';
+import { TypePicker } from './PlanTypeControls';
 import { ReminderWhenFields, fieldClass, fieldLabelClass } from './ReminderWhenFields';
 import { nextReminderDate, readReminderParts } from '../utils/reminderFields';
 import { reminderTime } from '../services/notifications';
@@ -31,6 +33,10 @@ const MEDIA_LABELS: Record<string, { creator: MessageKey; creatorPlaceholder: Me
   watch: { creator: 'form.director', creatorPlaceholder: 'form.directorPlaceholder', formatPlaceholder: 'form.formatWatchPlaceholder' },
   listen: { creator: 'form.artist', creatorPlaceholder: 'form.artistPlaceholder', formatPlaceholder: 'form.formatListenPlaceholder' },
 };
+
+// The repeat a plan's reminder must have, if any: the verb's default (Pay, Remember), else Daily for a routine
+const requiredRecurrence = (catId: string, type: PlanType): Exclude<RecurrenceType, 'none'> | undefined =>
+  REMINDER_DEFAULTS[catId] ?? (type === 'routine' ? 'daily' : undefined);
 
 // What the Until field can hold. The presets only exist in the form: each fills in a fixed date,
 // and Date is a date picked by hand. Every choice but Someday saves as Until with that date
@@ -133,6 +139,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
   defaultCurrency,
 }) => {
   const [categoryId, setCategoryId] = useState<string>('go');
+  const [type, setType] = useState<PlanType>('plan');
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [untilChoice, setUntilChoice] = useState<UntilChoice>('someday');
@@ -180,6 +187,8 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
   useEffect(() => {
     if (editingItem) {
       setCategoryId(editingItem.categoryId);
+      const storedType = editingItem.type ?? 'plan';
+      setType(storedType);
       autoReminderRef.current = null;
       setTitle(editingItem.title);
       setDescription(editingItem.description || '');
@@ -187,15 +196,16 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       setUntilChoice(storedDate ? 'date' : 'someday');
       setTargetDate(storedDate);
       
-      const requiredDefault = REMINDER_DEFAULTS[editingItem.categoryId];
-      if (editingItem.reminder?.date) {
+      const requiredDefault = requiredRecurrence(editingItem.categoryId, storedType);
+      const storedRecurrence = editingItem.reminder?.recurrence || 'none';
+      if (editingItem.reminder?.date && !(storedType === 'routine' && storedRecurrence === 'none')) {
         setEnableReminder(true);
         setReminderDate(editingItem.reminder.date);
-        setReminderRecurrence(editingItem.reminder.recurrence || 'none');
+        setReminderRecurrence(storedRecurrence);
       } else if (requiredDefault) {
-        // Pay and Remember always have a reminder; an older one without gets the verb's default
+        // Pay, Remember and routines always have a (repeating) reminder; an older one without gets the default
         setEnableReminder(true);
-        setReminderDate(nextReminderDate(requiredDefault, readReminderParts('')));
+        setReminderDate(nextReminderDate(requiredDefault, readReminderParts(editingItem.reminder?.date ?? '')));
         setReminderRecurrence(requiredDefault);
       } else {
         setEnableReminder(false);
@@ -220,6 +230,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       // New item defaults
       const initialCat = defaultCategoryId && defaultCategoryId !== 'all' ? defaultCategoryId : 'go';
       setCategoryId(initialCat);
+      setType('plan');
       setTitle(draft?.title || '');
       setDescription(draft?.description || '');
       setUntilChoice('someday');
@@ -251,7 +262,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
   }, [editingItem, draft, defaultCategoryId, defaultCurrency, isOpen]);
 
   const snapshot = JSON.stringify({
-    categoryId, title, description, untilChoice, targetDate, enableReminder, reminderDate, reminderRecurrence,
+    categoryId, type, title, description, untilChoice, targetDate, enableReminder, reminderDate, reminderRecurrence,
     authorOrCreator, formatOrEdition, locationName, locationCity, enableBudget, estimatedCost, savedAmount, currency,
     linkUrl, steps, stepDraft, prepSteps, prepDraft,
   });
@@ -303,25 +314,26 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
   const mediaLabels = MEDIA_LABELS[categoryId] ?? MEDIA_LABELS.watch;
   const selectedCategory = categories.find((c) => c.id === categoryId);
   const selectedHint = categoryHint(selectedCategory);
-  // Pay and Remember are about a date, so their reminder can't be switched off
-  const reminderRequired = Boolean(REMINDER_DEFAULTS[categoryId]);
+  // Pay and Remember are about a date, and a routine repeats, so their reminder can't be switched off
+  const reminderRequired = Boolean(requiredRecurrence(categoryId, type));
 
-  // A verb with a reminder default (Pay, Remember) requires the reminder, so switching to one turns it on.
-  // On a new plan, one a previous default turned on, untouched, is taken back when leaving
-  const handleCategoryChange = (next: string) => {
-    if (next === categoryId) return;
-    setCategoryId(next);
+  // A verb with a reminder default (Pay, Remember) or a routine requires the reminder, so switching to one
+  // turns it on (a routine's one-off reminder becomes a repeating one). On a new plan, one a previous
+  // default turned on, untouched, is taken back when leaving. Returns whether the reminder ends up on
+  const applyReminderRules = (nextCat: string, nextType: PlanType): boolean => {
     let reminderOn = enableReminder;
+    let recurrence = reminderRecurrence;
     if (!editingItem) {
       if (autoReminderRef.current && autoReminderRef.current === `${reminderRecurrence}|${reminderDate}` && enableReminder) {
         setEnableReminder(false);
         setReminderDate('');
         setReminderRecurrence('none');
         reminderOn = false;
+        recurrence = 'none';
       }
       autoReminderRef.current = null;
     }
-    const reminderDefault = REMINDER_DEFAULTS[next];
+    const reminderDefault = requiredRecurrence(nextCat, nextType);
     if (reminderDefault && !reminderOn) {
       const date = nextReminderDate(reminderDefault, readReminderParts(''));
       setEnableReminder(true);
@@ -329,8 +341,25 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       setReminderDate(date);
       if (!editingItem) autoReminderRef.current = `${reminderDefault}|${date}`;
       reminderOn = true;
+    } else if (reminderDefault && nextType === 'routine' && recurrence === 'none') {
+      setReminderRecurrence(reminderDefault);
+      setReminderDate(nextReminderDate(reminderDefault, readReminderParts(reminderDate)));
     }
+    return reminderOn;
+  };
+
+  const handleCategoryChange = (next: string) => {
+    if (next === categoryId) return;
+    setCategoryId(next);
+    const reminderOn = applyReminderRules(next, type);
     setRevealed(hiddenWithValues(next).filter((f) => f !== 'reminder' || reminderOn));
+  };
+
+  const handleTypeChange = (next: PlanType) => {
+    if (next === type) return;
+    setType(next);
+    const reminderOn = applyReminderRules(categoryId, next);
+    if (!reminderOn) setRevealed((prev) => prev.filter((f) => f !== 'reminder'));
   };
 
   // A preset fills in its date, which stays editable; Someday clears it, Date keeps what's there
@@ -367,6 +396,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
     e.preventDefault();
     if (!title.trim()) return;
     if (reminderRequired && !reminderDate) return;
+    if (type === 'routine' && reminderRecurrence === 'none') return;
 
     // A step typed but not yet added still counts
     const pendingStep = stepDraft.trim();
@@ -376,6 +406,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
 
     const itemData: Partial<BucketItem> = {
       categoryId,
+      type,
       title: title.trim(),
       description: description.trim(),
       ...resolveUntil(untilChoice, clampToToday(targetDate), !editingItem && !visibleFields.includes('until')),
@@ -620,6 +651,8 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
                 )}
               </label>
 
+              {type === 'routine' && <p className="text-xs text-ink/60">{t('form.routineHint')}</p>}
+
               {enableReminder && (
                 <div className="pt-2 space-y-3 border-t border-ink/8">
                   <div>
@@ -632,7 +665,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
                       onChange={(e) => handleRepeatChange(e.target.value as RecurrenceType)}
                       className={fieldClass}
                     >
-                      <option value="none">{t('repeat.none')}</option>
+                      {type !== 'routine' && <option value="none">{t('repeat.none')}</option>}
                       <option value="daily">{t('repeat.daily')}</option>
                       <option value="weekly">{t('repeat.weekly')}</option>
                       <option value="monthly">{t('repeat.monthly')}</option>
@@ -803,6 +836,13 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
               })}
             </div>
             {selectedHint && <p className="mt-2 text-xs text-ink/60">{selectedHint}</p>}
+          </div>
+
+          <div>
+            <span className="block text-xs uppercase tracking-wider text-ink/60 font-semibold mb-1.5">
+              {t('form.type')}
+            </span>
+            <TypePicker value={type} onChange={handleTypeChange} />
           </div>
 
             <div>
