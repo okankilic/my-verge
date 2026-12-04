@@ -126,7 +126,7 @@ interface ItemFormDrawerProps {
   // Prefills a new wish, e.g. from content shared by another app
   draft?: Partial<BucketItem> | null;
   defaultCategoryId?: string;
-  defaultCurrency: string; // ISO code new wishes start with (Settings)
+  defaultCurrency: string; // ISO code new wishes start with (the device's region)
 }
 
 export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({

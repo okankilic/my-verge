@@ -313,8 +313,6 @@ export const en = {
   "settings.themeSystem": "System",
   "settings.language": "Language",
   "settings.languageSystem": "System",
-  "settings.currencyHint": "New plans start with this. You can change it on each plan.",
-  "settings.currencyLabel": "Default currency",
   "settings.vault": "Show in Vault",
   "settings.vaultHint": "Plans from these categories show in your Vault.",
   "settings.alerts": "Reminder alerts",

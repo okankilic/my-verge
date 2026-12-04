@@ -11,8 +11,6 @@ import {
 import { deleteAttachmentBlobs } from '../services/attachments';
 import { notify } from '../services/dialogs';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
-import { CURRENCIES } from '../data/currencies';
-import { currencyName, currencySymbol } from '../utils/expenses';
 import { InlineConfirm } from './InlineConfirm';
 import { LOCALES, LOCALE_NAMES, LanguagePreference, t } from '../i18n';
 
@@ -25,8 +23,6 @@ interface SettingsViewProps {
   onThemeChange: (theme: ThemePreference) => void;
   language: LanguagePreference;
   onLanguageChange: (language: LanguagePreference) => void;
-  defaultCurrency: string;
-  onDefaultCurrencyChange: (code: string) => void;
   onNotificationsEnabled: () => void;
   onClose: () => void;
 }
@@ -46,8 +42,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onThemeChange,
   language,
   onLanguageChange,
-  defaultCurrency,
-  onDefaultCurrencyChange,
   onNotificationsEnabled,
   onClose,
 }) => {
@@ -138,28 +132,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               {LOCALES.map((code) => (
                 <option key={code} value={code} lang={code}>
                   {LOCALE_NAMES[code]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Currency: what new wishes start with; each wish can change its own */}
-          <div className="bg-card border border-ink/10 rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h4 className="text-xs font-semibold text-ink">{t('form.currency')}</h4>
-              <p className="text-[11px] text-ink/60 mt-0.5">
-                {t('settings.currencyHint')}
-              </p>
-            </div>
-            <select
-              value={defaultCurrency}
-              onChange={(e) => onDefaultCurrencyChange(e.target.value)}
-              aria-label={t('settings.currencyLabel')}
-              className="shrink-0 min-h-[44px] px-3 text-xs bg-paper border border-ink/15 rounded-xl text-ink focus:outline-none focus:border-ink"
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code} · {currencySymbol(c.code)} · {currencyName(c.code, c.label)}
                 </option>
               ))}
             </select>

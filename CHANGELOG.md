@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.8.0 — 2026-12-04
+- Start new plans in the device region's currency and drop it from Settings
+
 ## 1.7.2 — 2026-12-04
 - Match more natural Siri phrases and log App Shortcuts at launch
 

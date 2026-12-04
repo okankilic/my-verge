@@ -286,8 +286,6 @@ export const de: Catalog = {
   "settings.themeSystem": "System",
   "settings.language": "Sprache",
   "settings.languageSystem": "System",
-  "settings.currencyHint": "Neue Pläne starten damit. Du kannst sie bei jedem Plan ändern.",
-  "settings.currencyLabel": "Standardwährung",
   "settings.vault": "Im Tresor zeigen",
   "settings.vaultHint": "Pläne aus diesen Kategorien erscheinen in deinem Tresor.",
   "settings.alerts": "Erinnerungshinweise",

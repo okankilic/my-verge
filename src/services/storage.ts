@@ -11,7 +11,6 @@ import { isNative } from './platform';
 const ITEMS_STORAGE_KEY = 'wishcrumbs_bucket_items_v1';
 const CATEGORIES_STORAGE_KEY = 'wishcrumbs_categories_v1';
 const THEME_STORAGE_KEY = 'wishcrumbs_theme_v1';
-const CURRENCY_STORAGE_KEY = 'wishcrumbs_currency_v1';
 const LANGUAGE_STORAGE_KEY = 'wishcrumbs_language_v1';
 
 // Web: an IndexedDB key/value store. Native: one JSON file per key in the app's data
@@ -264,20 +263,6 @@ export async function loadTheme(): Promise<ThemePreference> {
 
 export function saveTheme(theme: ThemePreference): void {
   queueWrite(THEME_STORAGE_KEY, theme, 'theme');
-}
-
-// The currency new wishes start with (Settings)
-export async function loadDefaultCurrency(): Promise<string> {
-  try {
-    const raw = await readKey(CURRENCY_STORAGE_KEY);
-    return isCurrencyCode(raw) ? raw : DEFAULT_CURRENCY;
-  } catch {
-    return DEFAULT_CURRENCY;
-  }
-}
-
-export function saveDefaultCurrency(code: string): void {
-  queueWrite(CURRENCY_STORAGE_KEY, code, 'currency');
 }
 
 // 'system' follows the device language; stored as a raw string like the theme

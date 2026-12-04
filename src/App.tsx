@@ -27,13 +27,11 @@ import {
   loadTheme,
   saveTheme,
   ThemePreference,
-  loadDefaultCurrency,
-  saveDefaultCurrency,
   loadLanguage,
   saveLanguage,
 } from './services/storage';
 import { LanguagePreference, getLocale, resolveLocale, setLocale, t } from './i18n';
-import { DEFAULT_CURRENCY } from './data/currencies';
+import { deviceCurrency } from './data/currencies';
 import {
   playChimeSound,
   sendBrowserNotification,
@@ -118,8 +116,8 @@ export default function App() {
   // Appearance: 'system' follows prefers-color-scheme, otherwise forced via data-theme
   const [theme, setTheme] = useState<ThemePreference>('system');
 
-  // The currency new wishes start with; each wish keeps its own once it has one
-  const [defaultCurrency, setDefaultCurrency] = useState(DEFAULT_CURRENCY);
+  // The currency new wishes start with (the device's region); each wish keeps its own once it has one
+  const defaultCurrency = useMemo(deviceCurrency, []);
 
   // 'system' follows the device language; the module-level locale in src/i18n is set before each render
   const [language, setLanguage] = useState<LanguagePreference>('system');
@@ -137,17 +135,15 @@ export default function App() {
           loadBucketItems(),
           loadCategories(),
           loadTheme(),
-          loadDefaultCurrency(),
         ]);
       })
-      .then(([loadedLanguage, loadedItems, loadedCategories, loadedTheme, loadedCurrency]) => {
+      .then(([loadedLanguage, loadedItems, loadedCategories, loadedTheme]) => {
         if (cancelled) return;
         setLanguage(loadedLanguage);
         keptItemsCopyRef.current = Boolean(loadedItems.keptCopyAs);
-        setItems(stampCurrency(loadedItems.value, loadedCurrency));
+        setItems(stampCurrency(loadedItems.value, defaultCurrency));
         setCategories(loadedCategories.value);
         setTheme(loadedTheme);
-        setDefaultCurrency(loadedCurrency);
         setLoadFailed(false);
         setIsHydrated(true);
       })
@@ -183,10 +179,6 @@ export default function App() {
     saveTheme(theme);
     applyNativeTheme(theme);
   }, [theme, isHydrated]);
-
-  useEffect(() => {
-    if (isHydrated) saveDefaultCurrency(defaultCurrency);
-  }, [defaultCurrency, isHydrated]);
 
   useEffect(() => {
     if (isHydrated) saveLanguage(language);
@@ -985,8 +977,6 @@ export default function App() {
           onThemeChange={setTheme}
           language={language}
           onLanguageChange={setLanguage}
-          defaultCurrency={defaultCurrency}
-          onDefaultCurrencyChange={setDefaultCurrency}
           onNotificationsEnabled={() => syncNativeReminders(items)}
           onClose={() => setIsSettingsOpen(false)}
         />

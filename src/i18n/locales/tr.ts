@@ -288,8 +288,6 @@ export const tr: Catalog = {
   "settings.themeSystem": "Sistem",
   "settings.language": "Dil",
   "settings.languageSystem": "Sistem",
-  "settings.currencyHint": "Yeni planlar bununla başlar. Her planda değiştirebilirsin.",
-  "settings.currencyLabel": "Varsayılan para birimi",
   "settings.vault": "Kasada göster",
   "settings.vaultHint": "Bu kategorilerdeki planlar Kasanda görünür.",
   "settings.alerts": "Hatırlatma bildirimleri",

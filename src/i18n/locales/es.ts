@@ -286,8 +286,6 @@ export const es: Catalog = {
   "settings.themeSystem": "Sistema",
   "settings.language": "Idioma",
   "settings.languageSystem": "Sistema",
-  "settings.currencyHint": "Los planes nuevos empiezan con esta. Puedes cambiarla en cada plan.",
-  "settings.currencyLabel": "Moneda predeterminada",
   "settings.vault": "Mostrar en la Bóveda",
   "settings.vaultHint": "Los planes de estas categorías aparecen en tu Bóveda.",
   "settings.alerts": "Avisos de recordatorio",
