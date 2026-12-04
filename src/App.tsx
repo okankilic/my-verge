@@ -60,7 +60,7 @@ import { MilestoneSheet } from './components/MilestoneSheet';
 import { ReminderHorizonView } from './components/ReminderHorizonView';
 import { getHorizonDueItems, horizonTime } from './utils/targetDate';
 import { VaultView, isInVault, keptCategoryIds, vaultDate } from './components/VaultView';
-import { HORIZON_RANGES, TimeRange, earlierYears, isInRange, isTimeInRange } from './utils/timeRange';
+import { HORIZON_RANGES, VAULT_RANGES, TimeRange, earlierYears, isInRange, isTimeInRange } from './utils/timeRange';
 import { TimeRangeFilter } from './components/TimeRangeFilter';
 import { MilestonesArchiveView } from './components/MilestonesArchiveView';
 import { InProgressView } from './components/InProgressView';
@@ -812,9 +812,9 @@ export default function App() {
             </div>
           )}
 
-          {/* Global category filter; the Horizon puts its time filter beside it, both at the row's end */}
+          {/* Global category filter at the row's end; the Horizon and Vault put their time filter beside it */}
           <div className="mb-3">
-            <div className={`flex flex-wrap items-center gap-2 ${currentTab === 'reminders' ? 'justify-end' : ''}`}>
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <CategoryFilter
                 categories={categories}
                 selectedCategoryId={selectedCategoryId}
@@ -835,6 +835,19 @@ export default function App() {
                   onClose={() => setIsHorizonRangeOpen(false)}
                   ariaLabel={t('horizon.filterLabel')}
                   sheetTitle={t('horizon.filterTitle')}
+                />
+              )}
+              {currentTab === 'vault' && (
+                <TimeRangeFilter
+                  id="vault"
+                  range={vaultRange}
+                  options={[...VAULT_RANGES, ...vaultYearRanges]}
+                  onChange={setVaultRange}
+                  isOpen={isVaultRangeOpen}
+                  onOpen={() => setIsVaultRangeOpen(true)}
+                  onClose={() => setIsVaultRangeOpen(false)}
+                  ariaLabel={t('vault.filterLabel')}
+                  sheetTitle={t('vault.filterTitle')}
                 />
               )}
             </div>
@@ -919,11 +932,6 @@ export default function App() {
             <VaultView
               items={vaultItems}
               range={vaultRange}
-              yearRanges={vaultYearRanges}
-              onRangeChange={setVaultRange}
-              isRangeOpen={isVaultRangeOpen}
-              onOpenRange={() => setIsVaultRangeOpen(true)}
-              onCloseRange={() => setIsVaultRangeOpen(false)}
               categories={categories}
               selectedCategoryId={selectedCategoryId}
               onSelectCategory={setSelectedCategoryId}

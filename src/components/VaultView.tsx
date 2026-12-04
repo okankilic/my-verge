@@ -3,9 +3,8 @@ import { BookMarked, ChevronRight } from 'lucide-react';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
 import { PlanStatus, planStatus, summarizeByCategory } from '../utils/vaultSummary';
 import { expenseTotal, formatMoney, wishCurrency } from '../utils/expenses';
-import { VAULT_RANGES, TimeRange, rangeLabel } from '../utils/timeRange';
+import { TimeRange, rangeLabel } from '../utils/timeRange';
 import { BucketItem, CategoryDefinition } from '../types';
-import { TimeRangeFilter } from './TimeRangeFilter';
 import { EmptyState } from './EmptyState';
 import { MessageKey, formatDate, t } from '../i18n';
 
@@ -17,11 +16,6 @@ interface VaultViewProps {
   onSelectCategory: (id: string) => void;
   onSelect: (item: BucketItem) => void;
   range: TimeRange;
-  yearRanges: TimeRange[];
-  onRangeChange: (range: TimeRange) => void;
-  isRangeOpen: boolean;
-  onOpenRange: () => void;
-  onCloseRange: () => void;
   // Set while search or a category pick hides plans
   onClearFilters?: () => void;
 }
@@ -75,11 +69,6 @@ export const VaultView: React.FC<VaultViewProps> = ({
   onSelectCategory,
   onSelect,
   range,
-  yearRanges,
-  onRangeChange,
-  isRangeOpen,
-  onOpenRange,
-  onCloseRange,
   onClearFilters,
 }) => {
   // Only plans from the categories switched on in Settings
@@ -105,18 +94,6 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <TimeRangeFilter
-        id="vault"
-        range={range}
-        options={[...VAULT_RANGES, ...yearRanges]}
-        onChange={onRangeChange}
-        isOpen={isRangeOpen}
-        onOpen={onOpenRange}
-        onClose={onCloseRange}
-        ariaLabel={t('vault.filterLabel')}
-        sheetTitle={t('vault.filterTitle')}
-      />
-
       {isEmpty &&
         (range === 'all' ? (
           <EmptyState

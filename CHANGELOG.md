@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.10.3 — 2026-12-04
+- Put the Vault's time filter beside the category filter and end-align the filter row on every tab
+
 ## 1.10.2 — 2026-12-04
 - Put the Horizon's time filter beside the category filter at the row's end
 
