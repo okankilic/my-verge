@@ -133,6 +133,8 @@ export const tr: Catalog = {
   "horizon.filterTitle": "Şu zaman için planlar",
   "horizon.due": "Zamanı gelenler",
   "horizon.dueNow": "Zamanı geldi",
+  "horizon.showDue": "Zamanı gelen planları göster",
+  "horizon.collapseDue": "Zamanı gelen planları gizle",
   "horizon.recurrence.none": "bir kez",
   "horizon.recurrence.daily": "her gün",
   "horizon.recurrence.weekly": "her hafta",

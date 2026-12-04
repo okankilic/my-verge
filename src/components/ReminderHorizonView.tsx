@@ -51,6 +51,8 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
   onClearFilters,
 }) => {
   const [notificationState, setNotificationState] = useState<string>('unsupported');
+  // The Due group starts folded so the upcoming timeline stays in view
+  const [showDue, setShowDue] = useState(false);
 
   useEffect(() => {
     getNotificationPermission().then(setNotificationState);
@@ -246,17 +248,28 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
           <div className="space-y-8">
             {dueItems.length > 0 && (
               <section className="space-y-4">
-                <div className="relative flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-alert">
+                <div className="relative flex items-center justify-between gap-3">
                   <span
                     aria-hidden
                     className="absolute -left-[23.5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#C05621] ring-4 ring-page"
                   />
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>{t('horizon.due')}</span>
-                  <span className="font-mono text-[11px] font-normal text-alert/70">{dueItems.length}</span>
+                  <span className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-alert">
+                    <AlertTriangle className="w-4 h-4" />
+                    <span>{t('horizon.due')}</span>
+                    <span className="font-mono text-[11px] font-normal text-alert/70">{dueItems.length}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowDue((v) => !v)}
+                    aria-expanded={showDue}
+                    aria-label={showDue ? t('horizon.collapseDue') : t('horizon.showDue')}
+                    className="min-h-[44px] px-3 -my-3 text-xs font-medium text-ink/70 hover:text-ink"
+                  >
+                    {showDue ? t('actions.close') : t('actions.show')}
+                  </button>
                 </div>
 
-                {dueItems.map((item) =>
+                {showDue && dueItems.map((item) =>
                   renderEntry(
                     item,
                     'due',

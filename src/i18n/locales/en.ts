@@ -147,6 +147,8 @@ export const en = {
   "horizon.filterTitle": "Show plans for",
   "horizon.due": "Due",
   "horizon.dueNow": "Due now",
+  "horizon.showDue": "Show due plans",
+  "horizon.collapseDue": "Hide due plans",
   "horizon.recurrence.none": "once",
   "horizon.recurrence.daily": "daily",
   "horizon.recurrence.weekly": "weekly",

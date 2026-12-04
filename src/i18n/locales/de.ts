@@ -131,6 +131,8 @@ export const de: Catalog = {
   "horizon.filterTitle": "Pläne zeigen für",
   "horizon.due": "Fällig",
   "horizon.dueNow": "Jetzt fällig",
+  "horizon.showDue": "Fällige Pläne zeigen",
+  "horizon.collapseDue": "Fällige Pläne ausblenden",
   "horizon.recurrence.none": "einmal",
   "horizon.recurrence.daily": "täglich",
   "horizon.recurrence.weekly": "wöchentlich",

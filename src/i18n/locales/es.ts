@@ -131,6 +131,8 @@ export const es: Catalog = {
   "horizon.filterTitle": "Mostrar planes para",
   "horizon.due": "Pendientes",
   "horizon.dueNow": "Es el momento",
+  "horizon.showDue": "Mostrar planes pendientes",
+  "horizon.collapseDue": "Ocultar planes pendientes",
   "horizon.recurrence.none": "una vez",
   "horizon.recurrence.daily": "cada día",
   "horizon.recurrence.weekly": "cada semana",
