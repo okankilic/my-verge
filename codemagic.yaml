@@ -37,6 +37,21 @@ workflows:
         script: node scripts/version.mjs
       - name: Build IPA
         script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+      - name: Check the Siri shortcuts shipped
+        script: |
+          # Without Metadata.appintents iOS never registers the App Shortcuts and Siri doesn't know them (siri.md, Troubleshooting)
+          CHECK_DIR=$(mktemp -d)
+          unzip -q -o build/ios/ipa/*.ipa -d "$CHECK_DIR"
+          ACTIONS="$CHECK_DIR/Payload/App.app/Metadata.appintents/extract.actionsdata"
+          if [ ! -f "$ACTIONS" ]; then
+            echo "Metadata.appintents is missing from the IPA, so Siri won't know the app's phrases"
+            exit 1
+          fi
+          for needle in AddPlanIntent StartPlanIntent FinishPlanIntent; do
+            if grep -q "$needle" "$ACTIONS"; then echo "Found: $needle"; else echo "Missing: $needle"; exit 1; fi
+          done
+          # The phrases' storage format isn't documented, so this one only reports
+          if grep -q "Add a plan in" "$ACTIONS"; then echo "Found the English phrases"; else echo "Note: phrase text not found in extract.actionsdata"; fi
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:

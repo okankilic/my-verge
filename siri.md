@@ -57,7 +57,7 @@ If the plan is already started, Siri says "It's already on Now." If it's already
 
 ## Setup
 
-Nothing to switch on. App Intents need no Siri entitlement, no extra target and no new provisioning profile, so the Apple Developer portal and `codemagic.yaml` stay as they are. Every Siri type is `@available(iOS 16.0, *)`. The app still targets iOS 15, where the shortcuts simply don't appear. String catalogs need Xcode 15 or later; Codemagic uses `xcode: latest`.
+App Intents need no Siri entitlement, no extra target and no new provisioning profile, so the Apple Developer portal stays as it is. The App target must link `AppIntents.framework` (as Optional, since iOS 15 doesn't have it) in `project.pbxproj`. `import AppIntents` alone builds and runs, but Xcode then skips writing `Metadata.appintents` ("Metadata extraction skipped. No AppIntents.framework dependency found."), so iOS never registers the phrases. Codemagic's "Check the Siri shortcuts shipped" step unzips the `.ipa` and fails the build when that metadata or one of the three intents is missing. `INAlternativeAppNames` in `Info.plist` adds "Wish Crumbs" as a spoken name, so Siri still matches when it hears two words. Every Siri type is `@available(iOS 16.0, *)`. The app still targets iOS 15, where the shortcuts simply don't appear. String catalogs need Xcode 15 or later; Codemagic uses `xcode: latest`.
 
 ## Testing
 
@@ -82,7 +82,7 @@ There's no local Mac, so test on a TestFlight build from Codemagic `ios-testflig
 ## Troubleshooting
 
 - **"Wishcrumbs hasn't added support for that with Siri":** Siri heard the app name but matched no phrase. Check these in order:
-  1. **Registration.** Swipe down on the Home Screen and search "Wishcrumbs" in Spotlight. Add a plan, Start a plan and Mark a plan as done should show under the app (the Shortcuts app lists them too, but Siri doesn't need that app). If they're missing, the App Intents metadata didn't ship. Check the Codemagic log for `appintentsmetadataprocessor` warnings, and check that the `.ipa` holds `Payload/App.app/Metadata.appintents`. With Xcode attached, the app logs `[Siri] App Shortcuts: 3` at launch.
+  1. **Registration.** Swipe down on the Home Screen and search "Wishcrumbs" in Spotlight. Add a plan, Start a plan and Mark a plan as done should show under the app (the Shortcuts app lists them too, but Siri doesn't need that app). If they're missing, the App Intents metadata didn't ship. Check the Codemagic log for `appintentsmetadataprocessor` warnings ("Metadata extraction skipped" means the App target lost its `AppIntents.framework` link; see Setup) and the "Check the Siri shortcuts shipped" step, which looks for `Payload/App.app/Metadata.appintents` in the `.ipa`. With Xcode attached, the app logs `[Siri] App Shortcuts: 3` at launch.
   2. **Siri access.** Settings › Apps › Wishcrumbs › Siri › "Use with Ask Siri" is on. Switch it off and on to make Siri reload phrases.
   3. **Wording.** Say a phrase from the table as it stands, with no title inside it.
   4. **First launch.** Open the app once after installing or updating.
