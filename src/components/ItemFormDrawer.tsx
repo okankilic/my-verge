@@ -27,6 +27,7 @@ import { reminderTime } from '../services/notifications';
 import { MessageKey, t } from '../i18n';
 import { ALL_FORM_FIELDS, FormField, REMINDER_DEFAULTS, formFieldsFor } from '../data/categories';
 import { rangeBounds } from '../utils/timeRange';
+import { toLocalDate, toLocalDateTime } from '../utils/localDate';
 
 // The author/creator labels for each verb that shows them; others use the Watch wording
 const MEDIA_LABELS: Record<string, { creator: MessageKey; creatorPlaceholder: MessageKey; formatPlaceholder: MessageKey }> = {
@@ -65,16 +66,6 @@ const UNTIL_OPTIONS: { value: UntilChoice; label: MessageKey }[] = [
   { value: 'date', label: 'when.pickDate' },
   { value: 'someday', label: 'when.someday' },
 ];
-
-// A local date as YYYY-MM-DD
-const toLocalDate = (d: Date) => {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-// A local date and time to the minute, as datetime-local inputs take it
-const toLocalDateTime = (d: Date) =>
-  `${toLocalDate(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 // The last day of a calendar range (weeks start on Monday), from the end of its bounds
 const lastDayOf = (range: 'this-week' | 'this-month' | 'this-year') => {

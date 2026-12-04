@@ -304,6 +304,7 @@ export const en = {
   "milestone.rating": "How did it feel?",
   "milestone.stars": { one: "{count} star", other: "{count} stars" },
   "milestone.note": "A note for future you",
+  "milestone.doneOn": "Done on",
   "milestone.notePlaceholder": "What made it special? Jot down anything you'd love to remember.",
   "hide.label": "Hide in Moments",
   "hide.on": "Stays off your Moments timeline.",

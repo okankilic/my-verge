@@ -5,13 +5,14 @@ import { Sheet } from './Sheet';
 import { HideInMemoriesSwitch } from './KeepInVaultSwitch';
 import { ExpenseList } from './ExpenseList';
 import { wishCurrency } from '../utils/expenses';
+import { toLocalDate, withLocalDay } from '../utils/localDate';
 import { t } from '../i18n';
 
 interface MilestoneSheetProps {
   item: BucketItem | null;
   isOpen: boolean;
   onClose: () => void;
-  onSaveReflection: (itemId: string, reflection: string, rating: number) => void;
+  onSaveReflection: (itemId: string, reflection: string, rating: number, completedAt?: string) => void;
   onToggleHide: (item: BucketItem) => void;
   onAddExpense: (item: BucketItem, amount: number, note?: string) => void;
   onRemoveExpense: (item: BucketItem, expenseId: string) => void;
@@ -30,14 +31,28 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
   const [reflection, setReflection] = useState(item?.completionReflection || '');
   // 0 means unrated: closing without tapping a star stores no rating
   const [rating, setRating] = useState(item?.completionRating ?? 0);
+  // The day it was done, optional: it starts on the finish date, and a cleared field changes nothing
+  const originalDay = item?.completedAt ? toLocalDate(new Date(item.completedAt)) : '';
+  const [doneOn, setDoneOn] = useState(originalDay);
 
   if (!isOpen || !item) return null;
 
-  // Every way out (Close, backdrop, Escape) saves the rating and note first
+  const today = toLocalDate(new Date());
+  // A plan can't be done in the future: a typed later day quietly becomes today
+  const clampDoneOn = (value: string) => (value && value > today ? today : value);
+
+  // Every way out (Close, backdrop, Escape) saves the rating, note and date first
   const handleClose = () => {
     const trimmed = reflection.trim();
-    if (trimmed !== (item.completionReflection || '') || rating !== (item.completionRating ?? 0)) {
-      onSaveReflection(item.id, trimmed, rating);
+    const day = clampDoneOn(doneOn);
+    const completedAt =
+      day && day !== originalDay ? withLocalDay(item.completedAt ?? new Date().toISOString(), day) : undefined;
+    if (
+      trimmed !== (item.completionReflection || '') ||
+      rating !== (item.completionRating ?? 0) ||
+      completedAt
+    ) {
+      onSaveReflection(item.id, trimmed, rating, completedAt);
     }
     onClose();
   };
@@ -84,6 +99,33 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* When it was done; saved on close like the stars and note */}
+          <div>
+            <label
+              htmlFor="milestone-done-on"
+              className="block text-xs uppercase tracking-wider text-ink/60 font-semibold mb-1.5"
+            >
+              {t('milestone.doneOn')}
+            </label>
+            <input
+              id="milestone-done-on"
+              type="date"
+              value={doneOn}
+              max={today}
+              onChange={(e) => setDoneOn(e.target.value)}
+              onBlur={() => {
+                const clamped = clampDoneOn(doneOn);
+                if (clamped !== doneOn) setDoneOn(clamped);
+              }}
+              onInvalid={(e) => {
+                if (!e.currentTarget.validity.rangeOverflow) return;
+                e.preventDefault();
+                setDoneOn(today);
+              }}
+              className="w-full min-h-[44px] px-3.5 py-2 text-sm bg-card border border-ink/15 rounded-xl text-ink focus:outline-none focus:border-ink"
+            />
           </div>
 
           {/* Reflection Journal Note */}

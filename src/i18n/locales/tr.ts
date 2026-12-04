@@ -280,6 +280,7 @@ export const tr: Catalog = {
   "milestone.rating": "Nasıl hissettirdi?",
   "milestone.stars": { other: "{count} yıldız" },
   "milestone.note": "Gelecekteki sana bir not",
+  "milestone.doneOn": "Bitti tarihi",
   "milestone.notePlaceholder": "Onu özel kılan neydi? Hatırlamak istediğin her şeyi yaz.",
   "hide.label": "Anlar'da gizle",
   "hide.on": "Anlar zaman çizelgende görünmez.",

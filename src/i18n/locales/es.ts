@@ -278,6 +278,7 @@ export const es: Catalog = {
   "milestone.rating": "¿Cómo te sentiste?",
   "milestone.stars": { one: "{count} estrella", other: "{count} estrellas" },
   "milestone.note": "Una nota para tu yo del futuro",
+  "milestone.doneOn": "Hecho el",
   "milestone.notePlaceholder": "¿Qué lo hizo especial? Apunta lo que te encantaría recordar.",
   "hide.label": "Ocultar en Momentos",
   "hide.on": "No aparece en tu línea de Momentos.",

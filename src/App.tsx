@@ -550,7 +550,7 @@ export default function App() {
     }
   };
 
-  const handleSaveReflection =(itemId: string, reflection: string, rating: number) => {
+  const handleSaveReflection = (itemId: string, reflection: string, rating: number, completedAt?: string) => {
     setItems((prev) =>
       prev.map((i) =>
         i.id === itemId
@@ -558,6 +558,7 @@ export default function App() {
               ...i,
               completionReflection: reflection,
               completionRating: rating,
+              ...(completedAt ? { completedAt } : {}),
               updatedAt: new Date().toISOString(),
             }
           : i
