@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Zap, MapPin, Play } from 'lucide-react';
 import { BucketItem, CategoryDefinition } from '../types';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
-import { expenseTotal, formatMoney, wishCurrency } from '../utils/expenses';
+import { formatSpent, wishCurrency } from '../utils/expenses';
 import { ItemActions } from './ItemActions';
 import { ItemMediaStrip } from './ItemMediaStrip';
 import { StepList } from './StepList';
@@ -20,7 +20,7 @@ interface InProgressViewProps {
   onAddPhoto: (item: BucketItem, photoDataUrl: string, note?: string) => void;
   onAddAttachment: (item: BucketItem, file: File, note?: string) => void;
   onToggleStep: (item: BucketItem, stepId: string) => void;
-  onAddExpense: (item: BucketItem, amount: number, note?: string) => void;
+  onAddExpense: (item: BucketItem, amount: number, note?: string, currency?: string) => void;
   // A wish that was just started: scrolled into view, focused and briefly highlighted
   focusId?: string | null;
   onFocusDone?: () => void;
@@ -88,7 +88,7 @@ export const InProgressView: React.FC<InProgressViewProps> = ({
         const sinceStr = started
           ? formatDate(started, { month: 'short', day: 'numeric', year: 'numeric' })
           : null;
-        const spent = expenseTotal(item.expenses);
+        const spent = formatSpent(item.expenses, wishCurrency(item));
 
         return (
           <article
@@ -125,16 +125,16 @@ export const InProgressView: React.FC<InProgressViewProps> = ({
             </h3>
 
             {/* Since + Spent + Location */}
-            {(sinceStr || spent > 0 || item.location?.name) && (
+            {(sinceStr || spent || item.location?.name) && (
               <div className="flex items-center gap-2 text-[11px] text-ink/55 min-w-0">
                 {sinceStr && (
                   <span className="font-mono-journal shrink-0">
                     {t('now.since', { date: sinceStr })} · {t('now.days', { count: days })}
                   </span>
                 )}
-                {spent > 0 && (
+                {spent && (
                   <span className="font-mono-journal shrink-0 text-positive">
-                    {t('money.spent', { amount: formatMoney(spent, wishCurrency(item)) })}
+                    {t('money.spent', { amount: spent })}
                   </span>
                 )}
                 {item.location?.name && (

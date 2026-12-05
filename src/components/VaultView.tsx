@@ -2,7 +2,7 @@ import React from 'react';
 import { BookMarked, ChevronRight } from 'lucide-react';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
 import { PlanStatus, planStatus, summarizeByCategory } from '../utils/vaultSummary';
-import { expenseTotal, formatMoney, wishCurrency } from '../utils/expenses';
+import { formatMoney, formatSpent, wishCurrency } from '../utils/expenses';
 import { TimeRange, rangeLabel } from '../utils/timeRange';
 import { BucketItem, CategoryDefinition } from '../types';
 import { EmptyState } from './EmptyState';
@@ -57,8 +57,8 @@ const planMeta = (item: BucketItem, status: PlanStatus) => {
   if (status === 'inProgress' && item.startedAt) parts.push(t('now.since', { date: shortDate(item.startedAt) }));
   if (status === 'awaiting' && (item.budget?.estimatedCost ?? 0) > 0)
     parts.push(t('vault.budget', { amount: formatMoney(item.budget!.estimatedCost, code) }));
-  const spent = expenseTotal(item.expenses);
-  if (spent > 0) parts.push(t('vault.spent', { amount: formatMoney(spent, code) }));
+  const spent = formatSpent(item.expenses, code);
+  if (spent) parts.push(t('vault.spent', { amount: spent }));
   return parts.join(' · ');
 };
 

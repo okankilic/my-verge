@@ -129,7 +129,7 @@ function cleanSteps(raw: unknown): WishStep[] | undefined {
 // Wishes in a retired verb move to the verb it merged into.
 // The old per-wish keptInVault flag is dropped: the Vault now follows each category's Settings toggle.
 // Preset photos saved under their old dev-only paths move to their public/presets ones, captions included.
-// Malformed steps (in either checklist) and expenses are dropped.
+// Malformed steps (in either checklist) and expenses are dropped, and an expense's invalid currency is cleared.
 // The budget's old currency symbol moves to the wish as an ISO code; invalid codes are dropped.
 // Items without a known type (plan, task, routine) become plans.
 // Entries that aren't objects are dropped, and photos that aren't a list of strings are cleaned, so one damaged entry can't break loading.
@@ -198,6 +198,8 @@ export function normalizeItems<T extends BucketItem>(raw: T[]): BucketItem[] {
               typeof e.spentAt === 'string'
           )
         : [];
+      // An expense's own currency must be a code; otherwise it falls back to the wish's
+      for (const e of expenses) if (e.currency !== undefined && !isCurrencyCode(e.currency)) delete e.currency;
       item.expenses = expenses.length > 0 ? expenses : undefined;
     }
     if (!PLAN_TYPES.includes(item.type)) item.type = 'plan';

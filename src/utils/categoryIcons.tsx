@@ -41,6 +41,8 @@ import {
   Send,
   Layers,
   ListChecks,
+  ScanSearch,
+  Trophy,
 } from 'lucide-react';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
@@ -53,7 +55,7 @@ const CATEGORY_ICONS: Record<string, IconComponent> = {
   Lightbulb, Coffee, Plane, TreePine, Dumbbell, Star,
   ChefHat, GraduationCap, Headphones, Gamepad2, FlaskConical, MapPin,
   PenLine, Hammer, Sprout, Gem, Gift, Phone, Eye, Wrench, Receipt, Microscope, Send,
-  Layers, ListChecks,
+  Layers, ListChecks, ScanSearch, Trophy,
 };
 
 const ICONS_BY_LOWER_NAME = new Map(

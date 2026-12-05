@@ -59,12 +59,12 @@ enum PlanStore {
 // The built-in verbs; ids match DEFAULT_CATEGORIES in src/data/categories.ts
 @available(iOS 16.0, *)
 enum PlanVerb: String, AppEnum {
-    case go, tryIt = "try", read, watch, listen, learn, workout, cook, collect, call, give, buy, pay, doIt = "do", remember
+    case go, have, read, watch, listen, learn, search, make, cook, get, call, give, buy, pay, doIt = "do", remember
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Category")
     static let caseDisplayRepresentations: [PlanVerb: DisplayRepresentation] = [
-        .go: "Go", .tryIt: "Try", .read: "Read", .watch: "Watch", .listen: "Listen",
-        .learn: "Learn", .workout: "Workout", .cook: "Cook", .collect: "Collect", .call: "Call",
+        .go: "Go", .have: "Have", .read: "Read", .watch: "Watch", .listen: "Listen",
+        .learn: "Learn", .search: "Search", .make: "Make", .cook: "Cook", .get: "Get", .call: "Call",
         .give: "Give", .buy: "Buy", .pay: "Pay", .doIt: "Do", .remember: "Remember",
     ]
 }
@@ -156,12 +156,14 @@ struct AddPlanIntent: AppIntent {
     @Parameter(title: "Category")
     var category: PlanVerb?
 
-    @Parameter(title: "Kind", default: .plan)
-    var kind: PlanKind
+    // Left out unless spoken, so the app starts the form on the verb's default kind (kindFor in src/data/categories.ts)
+    @Parameter(title: "Kind")
+    var kind: PlanKind?
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        var command = ["action": "add", "title": planTitle, "type": kind.rawValue]
+        var command = ["action": "add", "title": planTitle]
+        if let kind { command["type"] = kind.rawValue }
         if let category { command["categoryId"] = category.rawValue }
         SiriInbox.push(command)
         return .result()

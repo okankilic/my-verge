@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.15.0 — 2026-12-05
+- Add Have, Search, Make and Get verbs, default each verb to its own kind, log expenses in any currency and name the plan's kind in its messages
+
 ## 1.14.0 — 2026-12-04
 - Add plans and mark them done by Siri without the Shortcuts app through SiriKit Lists
 

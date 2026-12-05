@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Receipt, X } from 'lucide-react';
 import { WishExpense } from '../types';
-import { expenseTotal, formatMoney } from '../utils/expenses';
+import { expenseCurrency, formatMoney, formatSpent } from '../utils/expenses';
 import { ExpenseSheet } from './ExpenseSheet';
 import { InlineConfirm } from './InlineConfirm';
 import { formatDate, t } from '../i18n';
@@ -9,17 +9,18 @@ import { formatDate, t } from '../i18n';
 interface ExpenseListProps {
   expenses: WishExpense[];
   title: string; // the wish's title, for the add sheet
-  currency: string; // ISO code
-  onAdd?: (amount: number, note?: string) => void;
+  currency: string; // the wish's ISO code
+  onAdd?: (amount: number, note?: string, currency?: string) => void;
   onRemove: (expenseId: string) => void;
 }
 
-// The money spent on a wish, with its total
+// The money spent on a wish, with its totals per currency
 export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, title, currency, onAdd, onRemove }) => {
   const [isAdding, setIsAdding] = useState(false);
   // The expense whose removal is waiting for a confirm
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
-  const total = expenseTotal(expenses);
+  // Each expense in the currency it was paid in
+  const money = (expense: WishExpense) => formatMoney(expense.amount, expenseCurrency(expense, currency));
 
   return (
     <div className="space-y-1.5">
@@ -29,7 +30,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, title, curre
           <span>{t('expense.heading')}</span>
         </span>
         {expenses.length > 0 && (
-          <span className="font-mono-journal text-[11px] text-ink/55">{t('money.spent', { amount: formatMoney(total, currency) })}</span>
+          <span className="font-mono-journal text-[11px] text-ink/55">{t('money.spent', { amount: formatSpent(expenses, currency) })}</span>
         )}
       </div>
 
@@ -45,7 +46,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, title, curre
                 </span>
               </div>
               <span className="shrink-0 font-mono-journal text-sm text-ink tabular-nums">
-                {formatMoney(expense.amount, currency)}
+                {money(expense)}
               </span>
               <button
                 type="button"
@@ -53,8 +54,8 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, title, curre
                 aria-expanded={confirmingId === expense.id}
                 aria-label={
                   expense.note
-                    ? t('expense.removeNoted', { amount: formatMoney(expense.amount, currency), note: expense.note })
-                    : t('expense.removeLabel', { amount: formatMoney(expense.amount, currency) })
+                    ? t('expense.removeNoted', { amount: money(expense), note: expense.note })
+                    : t('expense.removeLabel', { amount: money(expense) })
                 }
                 title={t('expense.remove')}
                 className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-lg text-ink/35 hover:text-ink/70"
@@ -65,7 +66,7 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ expenses, title, curre
               {confirmingId === expense.id && (
                 <InlineConfirm
                   className="px-3 pb-3"
-                  message={t('confirm.removeExpense', { amount: formatMoney(expense.amount, currency) })}
+                  message={t('confirm.removeExpense', { amount: money(expense) })}
                   confirmLabel={t('actions.remove')}
                   onCancel={() => setConfirmingId(null)}
                   onConfirm={() => {

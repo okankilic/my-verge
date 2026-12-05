@@ -32,10 +32,10 @@ import { MomentsSwitch } from './KeepInVaultSwitch';
 import { ItemMediaStrip } from './ItemMediaStrip';
 import { StepList } from './StepList';
 import { ExpenseList } from './ExpenseList';
-import { expenseTotal, formatMoney, wishCurrency } from '../utils/expenses';
+import { formatMoney, formatSpent, wishCurrency } from '../utils/expenses';
 import { targetDateTime } from '../utils/targetDate';
 import { PlanConfirm, PlanConfirmKind } from './InlineConfirm';
-import { MessageKey, formatDate, formatDateTime, formatNumber, t } from '../i18n';
+import { MessageKey, formatDate, formatDateTime, formatNumber, t, kindKey } from '../i18n';
 import { TypeBadge } from './PlanTypeControls';
 
 const WHEN_LABELS: Record<PriorityLevel, MessageKey> = {
@@ -55,7 +55,7 @@ interface ItemDetailDrawerProps {
   onToggleStep: (item: BucketItem, stepId: string, list?: StepListKey) => void;
   onAddStep: (item: BucketItem, title: string, list?: StepListKey) => void;
   onRemoveStep: (item: BucketItem, stepId: string, list?: StepListKey) => void;
-  onAddExpense: (item: BucketItem, amount: number, note?: string) => void;
+  onAddExpense: (item: BucketItem, amount: number, note?: string, currency?: string) => void;
   onRemoveExpense: (item: BucketItem, expenseId: string) => void;
   categoryDef?: CategoryDefinition;
 }
@@ -84,9 +84,13 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
 
   const isCompleted = item.status === 'completed';
   const isStarted = !isCompleted && Boolean(item.startedAt);
+  const editLabel = t(kindKey('actions.editPlan', item.type));
+  const deleteLabel = t(kindKey('actions.deletePlan', item.type));
+  const shareLabel = t(kindKey('actions.sharePlan', item.type));
   const expenses = item.expenses || [];
-  const spent = expenseTotal(expenses);
   const currency = wishCurrency(item);
+  // Per currency, so money paid in another currency is shown beside the budget's, never added to it
+  const spent = formatSpent(expenses, currency);
 
   const formattedStartedAt = isStarted
     ? formatDate(item.startedAt!, {
@@ -229,7 +233,7 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
               expenses={expenses}
               title={item.title}
               currency={currency}
-              onAdd={isStarted || isCompleted ? (amount, note) => onAddExpense(item, amount, note) : undefined}
+              onAdd={isStarted || isCompleted ? (amount, note, code) => onAddExpense(item, amount, note, code) : undefined}
               onRemove={(expenseId) => onRemoveExpense(item, expenseId)}
             />
           )}
@@ -314,9 +318,9 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
                 </span>
                 <span>{t('drawer.toGo', { amount: formatMoney(item.budget.estimatedCost - item.budget.savedAmount, currency) })}</span>
               </div>
-              {spent > 0 && (
+              {spent && (
                 <div className="pt-2 border-t border-ink/8 text-[11px] text-ink/70 font-mono">
-                  {t('drawer.spentOf', { spent: formatMoney(spent, currency), budget: formatMoney(item.budget.estimatedCost, currency) })}
+                  {t('drawer.spentOf', { spent, budget: formatMoney(item.budget.estimatedCost, currency) })}
                 </div>
               )}
             </div>
@@ -427,16 +431,16 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
                 onEdit(item);
               }}
               className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-ink/15 bg-card text-ink/80 hover:text-ink hover:bg-paper hover:border-ink/30 transition-colors"
-              title={t('actions.editPlan')}
-              aria-label={t('actions.editPlan')}
+              title={editLabel}
+              aria-label={editLabel}
             >
               <Edit3 className="w-4 h-4" />
             </button>
             <button
               onClick={() => shareItem(item, categoryDef)}
               className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-ink/15 bg-card text-ink/80 hover:text-ink hover:bg-paper hover:border-ink/30 transition-colors"
-              title={t('actions.sharePlan')}
-              aria-label={t('actions.sharePlan')}
+              title={shareLabel}
+              aria-label={shareLabel}
             >
               <Share2 className="w-4 h-4" />
             </button>
@@ -446,8 +450,8 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
               className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg transition-colors ${
                 confirming === 'delete' ? 'text-danger bg-red-500/10' : 'text-ink/40 hover:text-danger hover:bg-red-500/10'
               }`}
-              title={t('actions.deletePlan')}
-              aria-label={t('actions.deletePlan')}
+              title={deleteLabel}
+              aria-label={deleteLabel}
             >
               <Trash2 className="w-4 h-4" />
             </button>

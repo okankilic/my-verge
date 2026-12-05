@@ -58,14 +58,30 @@ export const wishCurrency = (item: BucketItem): string => item.currency ?? DEFAU
 export const stampCurrency = (items: BucketItem[], code: string): BucketItem[] =>
   items.some((i) => !i.currency) ? items.map((i) => (i.currency ? i : { ...i, currency: code })) : items;
 
-export function expenseTotal(expenses: WishExpense[] | undefined): number {
-  return (expenses ?? []).reduce((sum, e) => sum + e.amount, 0);
+// The currency an expense was paid in: its own, else the wish's
+export const expenseCurrency = (expense: WishExpense, wishCode: string): string => expense.currency ?? wishCode;
+
+// Totals per currency, never added across currencies; the wish's currency comes first
+export function expenseTotals(expenses: WishExpense[] | undefined, wishCode: string): [string, number][] {
+  const totals = new Map<string, number>();
+  for (const e of expenses ?? []) {
+    const code = expenseCurrency(e, wishCode);
+    totals.set(code, (totals.get(code) ?? 0) + e.amount);
+  }
+  return [...totals.entries()].sort(([a], [b]) => (a === wishCode ? -1 : b === wishCode ? 1 : 0));
 }
 
-export function newExpense(amount: number, note?: string): WishExpense {
+// What was spent, e.g. "₺1.200 + €40"; empty when nothing was
+export const formatSpent = (expenses: WishExpense[] | undefined, wishCode: string): string =>
+  expenseTotals(expenses, wishCode)
+    .map(([code, amount]) => formatMoney(amount, code))
+    .join(' + ');
+
+export function newExpense(amount: number, note?: string, currency?: string): WishExpense {
   return {
     id: `expense-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
     amount,
+    ...(currency ? { currency } : {}),
     note: note || undefined,
     spentAt: new Date().toISOString(),
   };

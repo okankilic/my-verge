@@ -8,11 +8,13 @@ import Intents
 // app saves the plan or marks it done the next time it runs. siri.md explains the flow.
 final class SiriListsHandler: NSObject, INAddTasksIntentHandling, INSetTaskAttributeIntentHandling {
 
-    // Verb ids, as in DEFAULT_CATEGORIES (src/data/categories.ts), with the English names Localizable.xcstrings translates
+    // Verb ids, as in DEFAULT_CATEGORIES (src/data/categories.ts), with the English names Localizable.xcstrings translates.
+    // The last ones are retired verbs (MERGED_VERBS), so an old "Workout" list still lands on the verb it merged into
     private static let verbs: [(id: String, name: String)] = [
-        ("go", "Go"), ("try", "Try"), ("read", "Read"), ("watch", "Watch"), ("listen", "Listen"),
-        ("learn", "Learn"), ("workout", "Workout"), ("cook", "Cook"), ("collect", "Collect"), ("call", "Call"),
+        ("go", "Go"), ("have", "Have"), ("read", "Read"), ("watch", "Watch"), ("listen", "Listen"),
+        ("learn", "Learn"), ("search", "Search"), ("make", "Make"), ("cook", "Cook"), ("get", "Get"), ("call", "Call"),
         ("give", "Give"), ("buy", "Buy"), ("pay", "Pay"), ("do", "Do"), ("remember", "Remember"),
+        ("have", "Try"), ("get", "Collect"), ("do", "Workout"),
     ]
 
     private static func normalized(_ text: String) -> String {

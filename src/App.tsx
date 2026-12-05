@@ -30,9 +30,9 @@ import {
   loadLanguage,
   saveLanguage,
 } from './services/storage';
-import { LanguagePreference, getLocale, resolveLocale, setLocale, t } from './i18n';
+import { LanguagePreference, getLocale, resolveLocale, setLocale, t, kindKey } from './i18n';
 import { deviceCurrency } from './data/currencies';
-import { REMINDER_DEFAULTS } from './data/categories';
+import { REMINDER_DEFAULTS, kindFor } from './data/categories';
 import {
   playChimeSound,
   sendBrowserNotification,
@@ -47,7 +47,7 @@ import { notify } from './services/dialogs';
 import { photoKey } from './utils/photoKey';
 import { isInMoments } from './utils/moments';
 import { newStep, stepProgress, toggleStep } from './utils/steps';
-import { formatMoney, newExpense, stampCurrency, wishCurrency } from './utils/expenses';
+import { expenseCurrency, formatMoney, newExpense, stampCurrency, wishCurrency } from './utils/expenses';
 
 import { TopNav } from './components/TopNav';
 import { BottomTabBar } from './components/BottomTabBar';
@@ -261,7 +261,7 @@ export default function App() {
       playChimeSound();
       sendBrowserNotification(
         firstDue.title,
-        t('notifications.body')
+        t(kindKey('notifications.body', firstDue.type))
       );
       const nowIso = new Date().toISOString();
       const freshIds = new Set(fresh.map((i) => i.id));
@@ -295,13 +295,14 @@ export default function App() {
   // Builds a new plan with the usual fallbacks and puts it at the top of the Journal (the form and Siri both use it)
   const createItem = (itemData: Partial<BucketItem>): BucketItem => {
     const nowIso = new Date().toISOString();
+    const type = itemData.type || kindFor(itemData.categoryId);
     const newItem: BucketItem = {
       id: `verge-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
       categoryId: itemData.categoryId || 'go',
-      title: itemData.title || t('form.untitled'),
+      title: itemData.title || t(kindKey('form.untitled', type)),
       description: itemData.description || '',
       priority: itemData.priority || 'someday',
-      type: itemData.type || 'plan',
+      type,
       targetDate: itemData.targetDate,
       location: itemData.location,
       budget: itemData.budget,
@@ -358,7 +359,7 @@ export default function App() {
   // Finished plans can't be reopened, so this only ever completes.
   const handleToggleComplete = (item: BucketItem) => {
     if (item.status === 'completed') return;
-    notify(t('toast.didIt', { title: item.title }), 'success');
+    notify(t(kindKey('toast.didIt', item.type), { title: item.title }), 'success');
     const nowIso = new Date().toISOString();
     const hiddenInMemories = item.type === 'task';
 
@@ -525,9 +526,10 @@ export default function App() {
     setCelebratingItem((prev) => (prev?.id === id ? apply(prev) : prev));
   };
 
-  const handleAddExpense = (item: BucketItem, amount: number, note?: string) => {
-    updateExpenses(item.id, (expenses) => [...expenses, newExpense(amount, note)]);
-    notify(t('toast.expenseLogged', { amount: formatMoney(amount, wishCurrency(item)), title: item.title }), 'success');
+  // currency is set only when the expense was paid in another currency than the wish's
+  const handleAddExpense = (item: BucketItem, amount: number, note?: string, currency?: string) => {
+    updateExpenses(item.id, (expenses) => [...expenses, newExpense(amount, note, currency)]);
+    notify(t('toast.expenseLogged', { amount: formatMoney(amount, currency ?? wishCurrency(item)), title: item.title }), 'success');
   };
 
   const handleRemoveExpense = (item: BucketItem, expenseId: string) => {
@@ -535,7 +537,7 @@ export default function App() {
     if (!expense) return;
     // ExpenseList confirms the removal first
     updateExpenses(item.id, (expenses) => expenses.filter((e) => e.id !== expenseId));
-    notify(t('toast.expenseRemoved', { amount: formatMoney(expense.amount, wishCurrency(item)) }), 'info');
+    notify(t('toast.expenseRemoved', { amount: formatMoney(expense.amount, expenseCurrency(expense, wishCurrency(item))) }), 'info');
   };
 
   const handleAddPhoto = (item: BucketItem, photoDataUrl: string, note?: string) => {

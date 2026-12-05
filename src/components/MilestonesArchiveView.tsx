@@ -20,7 +20,7 @@ interface MilestonesArchiveViewProps {
   onDelete: (id: string) => void;
   onAddPhoto: (item: BucketItem, photoDataUrl: string, note?: string) => void;
   onAddAttachment: (item: BucketItem, file: File, note?: string) => void;
-  onAddExpense: (item: BucketItem, amount: number, note?: string) => void;
+  onAddExpense: (item: BucketItem, amount: number, note?: string, currency?: string) => void;
   // Set while search or a category pick hides plans
   onClearFilters?: () => void;
 }

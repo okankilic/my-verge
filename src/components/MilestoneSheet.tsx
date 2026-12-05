@@ -7,7 +7,7 @@ import { ExpenseList } from './ExpenseList';
 import { wishCurrency } from '../utils/expenses';
 import { toLocalDate, withLocalDay } from '../utils/localDate';
 import { isRateable } from '../data/categories';
-import { t } from '../i18n';
+import { t, kindKey } from '../i18n';
 
 interface MilestoneSheetProps {
   item: BucketItem | null;
@@ -15,7 +15,7 @@ interface MilestoneSheetProps {
   onClose: () => void;
   onSaveReflection: (itemId: string, reflection: string, rating: number, completedAt?: string) => void;
   onToggleHide: (item: BucketItem) => void;
-  onAddExpense: (item: BucketItem, amount: number, note?: string) => void;
+  onAddExpense: (item: BucketItem, amount: number, note?: string, currency?: string) => void;
   onRemoveExpense: (item: BucketItem, expenseId: string) => void;
 }
 
@@ -66,7 +66,7 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
             <Trophy className="w-6 h-6 stroke-[2]" />
           </div>
           <h2 id="milestone-title" className="font-serif-journal text-2xl font-semibold text-ink">
-            {t('milestone.title')}
+            {t(kindKey('milestone.title', item?.type))}
           </h2>
           <p className="text-xs text-ink/70 mt-1 max-w-xs mx-auto">
             {t('milestone.subtitle')}
@@ -140,7 +140,7 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
               rows={3}
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
-              placeholder={t('milestone.notePlaceholder')}
+              placeholder={t(kindKey('milestone.notePlaceholder', item?.type))}
               className="w-full px-3.5 py-2.5 text-sm bg-card border border-ink/15 rounded-xl text-ink placeholder-ink/40 focus:outline-none focus:border-ink"
             />
           </div>
@@ -150,7 +150,7 @@ export const MilestoneSheet: React.FC<MilestoneSheetProps> = ({
             expenses={item.expenses || []}
             title={item.title}
             currency={wishCurrency(item)}
-            onAdd={(amount, note) => onAddExpense(item, amount, note)}
+            onAdd={(amount, note, code) => onAddExpense(item, amount, note, code)}
             onRemove={(expenseId) => onRemoveExpense(item, expenseId)}
           />
 

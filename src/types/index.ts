@@ -60,7 +60,8 @@ export type StepListKey = 'steps' | 'prepSteps';
 // Money spent on a wish along the way (BucketItem.expenses)
 export interface WishExpense {
   id: string;
-  amount: number; // > 0, in the wish's currency
+  amount: number; // > 0, in `currency`
+  currency?: string; // ISO 4217 code it was paid in; missing means the wish's currency (BucketItem.currency)
   note?: string; // max EXPENSE_NOTE_MAX_LENGTH chars
   spentAt: string; // ISO timestamp
 }

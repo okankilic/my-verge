@@ -1,4 +1,5 @@
 import { en, type Entry, type MessageKey } from './locales/en';
+import type { PlanType } from '../types';
 import { de } from './locales/de';
 import { es } from './locales/es';
 import { tr } from './locales/tr';
@@ -82,6 +83,15 @@ export function t(key: MessageKey, vars?: Vars): string {
     name in vars ? String(name === 'count' ? formatNumber(Number(vars[name])) : vars[name]) : match
   );
 }
+
+// Messages about one plan name its kind: a base with .plan, .task and .routine keys, picked by the plan's type
+type KindKeyBase = {
+  [K in MessageKey]: K extends `${infer B}.plan`
+    ? `${B}.task` extends MessageKey ? `${B}.routine` extends MessageKey ? B : never : never
+    : never;
+}[MessageKey];
+export const kindKey = (base: KindKeyBase, type: PlanType | undefined): MessageKey =>
+  `${base}.${type ?? 'plan'}` as MessageKey;
 
 // True when the catalog has this key (used for per-id lookups such as categories)
 export const hasKey = (key: string): key is MessageKey => key in en;

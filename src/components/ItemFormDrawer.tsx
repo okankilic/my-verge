@@ -24,8 +24,8 @@ import { TypePicker } from './PlanTypeControls';
 import { ReminderWhenFields, fieldClass, fieldLabelClass } from './ReminderWhenFields';
 import { nextReminderDate, readReminderParts } from '../utils/reminderFields';
 import { reminderTime } from '../services/notifications';
-import { MessageKey, t } from '../i18n';
-import { ALL_FORM_FIELDS, FormField, REMINDER_DEFAULTS, formFieldsFor } from '../data/categories';
+import { MessageKey, t, kindKey } from '../i18n';
+import { ALL_FORM_FIELDS, FormField, REMINDER_DEFAULTS, formFieldsFor, kindFor } from '../data/categories';
 import { rangeBounds } from '../utils/timeRange';
 import { toLocalDate, toLocalDateTime } from '../utils/localDate';
 
@@ -171,6 +171,8 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
   const [revealed, setRevealed] = useState<FormField[]>([]);
   // The reminder a verb default turned on, so switching verbs can take it back if it wasn't touched
   const autoReminderRef = useRef<string | null>(null);
+  // Whether a new plan's kind still follows its verb's default (KIND_DEFAULTS); picking a kind stops it
+  const autoTypeRef = useRef(false);
   const [baselineToken, setBaselineToken] = useState(0);
   // A new plan can't look back: the field whose date is behind us gets a short hint on Save
   const isNew = !editingItem;
@@ -182,6 +184,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       const storedType = editingItem.type ?? 'plan';
       setType(storedType);
       autoReminderRef.current = null;
+      autoTypeRef.current = false;
       setTitle(editingItem.title);
       setDescription(editingItem.description || '');
       const storedDate = editingItem.priority === 'until' ? editingItem.targetDate?.trim() || '' : '';
@@ -220,12 +223,15 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       setPrepDraft('');
     } else {
       // New item defaults
-      // A draft (e.g. from Siri) may name its category and type; otherwise the tab's pick, then Go
+      // A draft (e.g. from Siri) may name its category and type; otherwise the tab's pick, then Go,
+      // and the verb's default kind (Pay and Remember start as routines, Call and Buy as tasks)
       const draftCat = draft?.categoryId && categories.some((c) => c.id === draft.categoryId) ? draft.categoryId : undefined;
       const initialCat = draftCat ?? (defaultCategoryId && defaultCategoryId !== 'all' ? defaultCategoryId : 'go');
-      const initialType: PlanType = draft?.type && PLAN_TYPES.includes(draft.type) ? draft.type : 'plan';
+      const draftType = draft?.type && PLAN_TYPES.includes(draft.type) ? draft.type : undefined;
+      const initialType: PlanType = draftType ?? kindFor(initialCat);
       setCategoryId(initialCat);
       setType(initialType);
+      autoTypeRef.current = !draftType;
       setTitle(draft?.title || '');
       setDescription(draft?.description || '');
       setUntilChoice('someday');
@@ -343,16 +349,20 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
     return reminderOn;
   };
 
+  // On a new plan whose kind wasn't picked, the kind follows the verb's default
   const handleCategoryChange = (next: string) => {
     if (next === categoryId) return;
     setCategoryId(next);
-    const reminderOn = applyReminderRules(next, type);
+    const nextType = autoTypeRef.current ? kindFor(next) : type;
+    setType(nextType);
+    const reminderOn = applyReminderRules(next, nextType);
     setRevealed(hiddenWithValues(next).filter((f) => f !== 'reminder' || reminderOn));
   };
 
   const handleTypeChange = (next: PlanType) => {
     if (next === type) return;
     setType(next);
+    autoTypeRef.current = false;
     const reminderOn = applyReminderRules(categoryId, next);
     if (!reminderOn) setRevealed((prev) => prev.filter((f) => f !== 'reminder'));
   };
@@ -783,10 +793,10 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
         <div className="px-5 py-4 border-b border-ink/10 flex items-center justify-between">
           <div>
             <h2 id="item-form-title" className="font-serif-journal text-xl font-medium text-ink">
-              {editingItem ? t('actions.editPlan') : t('actions.newPlan')}
+              {t(kindKey(editingItem ? 'actions.editPlan' : 'actions.newPlan', type))}
             </h2>
             <p className="text-xs text-ink/60 mt-0.5">
-              {t('form.subtitle')}
+              {t(kindKey('form.subtitle', type))}
             </p>
           </div>
           <button
@@ -801,7 +811,15 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
 
         {/* Scrollable Form Body */}
         <form id="item-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-6">
-          {/* Step 1: Category Selection */}
+          {/* Step 1: Kind (Plan, Task, Routine), then the verb */}
+          <div>
+            <span className="block text-xs uppercase tracking-wider text-ink/60 font-semibold mb-1.5">
+              {t('form.type')}
+            </span>
+            <TypePicker value={type} onChange={handleTypeChange} />
+          </div>
+
+          {/* Step 2: Category Selection */}
           <div>
             <label className="block text-xs uppercase tracking-wider text-ink/60 font-semibold mb-2">
               {t('form.category')}
@@ -831,13 +849,6 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
               })}
             </div>
             {selectedHint && <p className="mt-2 text-xs text-ink/60">{selectedHint}</p>}
-          </div>
-
-          <div>
-            <span className="block text-xs uppercase tracking-wider text-ink/60 font-semibold mb-1.5">
-              {t('form.type')}
-            </span>
-            <TypePicker value={type} onChange={handleTypeChange} />
           </div>
 
             <div>

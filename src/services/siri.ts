@@ -28,7 +28,7 @@ export const isSiriAvailable = () => isNative && Capacitor.getPlatform() === 'io
 const str = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
-// Keep only well-formed commands; an unknown type is dropped so the form falls back to Plan
+// Keep only well-formed commands; a missing or unknown type is dropped so the form starts on the verb's default kind
 function toCommand(raw: Record<string, unknown>): VoiceCommand | null {
   const action = raw.action;
   if (action === 'add') {

@@ -1,5 +1,5 @@
 import { BucketItem, CategoryDefinition } from '../types';
-import { expenseTotal, wishCurrency } from './expenses';
+import { expenseTotals, wishCurrency } from './expenses';
 
 export interface CategorySummary {
   categoryId: string;
@@ -43,7 +43,8 @@ export function summarizeByCategory(
     }
     summary[planStatus(item)] += 1;
     const code = wishCurrency(item);
-    add(summary.spent, code, expenseTotal(item.expenses));
+    // Each expense counts under the currency it was paid in
+    for (const [spentCode, amount] of expenseTotals(item.expenses, code)) add(summary.spent, spentCode, amount);
     add(summary.budgeted, code, item.budget?.estimatedCost ?? 0);
   }
 

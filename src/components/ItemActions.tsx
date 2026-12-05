@@ -9,7 +9,7 @@ import { MediaNoteSheet, MediaNotePreview } from './MediaNoteSheet';
 import { ExpenseSheet } from './ExpenseSheet';
 import { wishCurrency } from '../utils/expenses';
 import { PlanConfirm, PlanConfirmKind } from './InlineConfirm';
-import { t } from '../i18n';
+import { t, kindKey } from '../i18n';
 
 // Phones/tablets get the native camera via <input capture>; desktops use the webcam dialog
 const canUseWebcamDialog = () =>
@@ -33,7 +33,7 @@ interface ItemActionsProps {
   onAddPhoto?: (item: BucketItem, photoDataUrl: string, note?: string) => void;
   onAddAttachment?: (item: BucketItem, file: File, note?: string) => void;
   // When provided, show an Expense button that logs money spent on the wish
-  onAddExpense?: (item: BucketItem, amount: number, note?: string) => void;
+  onAddExpense?: (item: BucketItem, amount: number, note?: string, currency?: string) => void;
   // When provided, show an Edit button before Delete
   onEdit?: (item: BucketItem) => void;
   // Label for the ✓ button ("Mark as done" by default)
@@ -65,6 +65,8 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
   const [isAddingExpense, setIsAddingExpense] = useState(false);
   // Start, Done and Delete each confirm inline under the row first
   const [confirming, setConfirming] = useState<PlanConfirmKind | null>(null);
+  const editLabel = t(kindKey('actions.editPlan', item.type));
+  const deleteLabel = t(kindKey('actions.deletePlan', item.type));
   const canStart = Boolean(onStart) && !isCompleted && !isStarted;
   const toggleConfirm = (kind: PlanConfirmKind) => setConfirming((prev) => (prev === kind ? null : kind));
 
@@ -255,7 +257,7 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
             isOpen={isAddingExpense}
             title={item.title}
             currency={wishCurrency(item)}
-            onSave={(amount, note) => onAddExpense(item, amount, note)}
+            onSave={(amount, note, code) => onAddExpense(item, amount, note, code)}
             onClose={() => setIsAddingExpense(false)}
           />
         </>
@@ -267,8 +269,8 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
             e.stopPropagation();
             onEdit(item);
           }}
-          title={t('actions.editPlan')}
-          aria-label={t('actions.editPlan')}
+          title={editLabel}
+          aria-label={editLabel}
           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-ink/60 hover:text-ink hover:bg-paper transition-colors"
         >
           <Pencil className="w-3.5 h-3.5" />
@@ -281,8 +283,8 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
           toggleConfirm('delete');
         }}
         aria-expanded={confirming === 'delete'}
-        title={t('actions.deletePlan')}
-        aria-label={t('actions.deletePlan')}
+        title={deleteLabel}
+        aria-label={deleteLabel}
         className={`ml-auto min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors ${
           confirming === 'delete' ? 'text-danger bg-red-500/10' : 'text-ink/40 hover:text-danger hover:bg-red-500/10'
         }`}
