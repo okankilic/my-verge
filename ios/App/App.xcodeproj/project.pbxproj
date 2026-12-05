@@ -27,6 +27,7 @@
 		AC5E00000000000000000052 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000051 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		AC5E00000000000000000055 /* SiriListsHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000054 /* SiriListsHandler.swift */; };
 		AC5E0000000000000000005B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AC5E00000000000000000056 /* InfoPlist.strings */; };
+		AC5E0000000000000000005C /* AppIntentVocabulary.plist in Resources */ = {isa = PBXBuildFile; fileRef = AC5E0000000000000000005D /* AppIntentVocabulary.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -84,6 +85,10 @@
 		AC5E00000000000000000058 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AC5E00000000000000000059 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AC5E0000000000000000005A /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AC5E0000000000000000005E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = en; path = en.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+		AC5E0000000000000000005F /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = de; path = de.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+		AC5E00000000000000000060 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = es; path = es.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
+		AC5E00000000000000000061 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = tr; path = tr.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,6 +151,7 @@
 				AC5E00000000000000000048 /* Localizable.xcstrings */,
 				AC5E0000000000000000004C /* AppShortcuts.strings */,
 				AC5E00000000000000000056 /* InfoPlist.strings */,
+				AC5E0000000000000000005D /* AppIntentVocabulary.plist */,
 				AC5E00000000000000000003 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -270,6 +276,7 @@
 				AC5E00000000000000000049 /* Localizable.xcstrings in Resources */,
 				AC5E00000000000000000050 /* AppShortcuts.strings in Resources */,
 				AC5E0000000000000000005B /* InfoPlist.strings in Resources */,
+				AC5E0000000000000000005C /* AppIntentVocabulary.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -316,6 +323,17 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		AC5E0000000000000000005D /* AppIntentVocabulary.plist */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AC5E0000000000000000005E /* en */,
+				AC5E0000000000000000005F /* de */,
+				AC5E00000000000000000060 /* es */,
+				AC5E00000000000000000061 /* tr */,
+			);
+			name = AppIntentVocabulary.plist;
+			sourceTree = "<group>";
+		};
 		AC5E00000000000000000056 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -480,7 +498,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.15.0;
+				MARKETING_VERSION = 1.15.1;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -504,7 +522,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.15.0;
+				MARKETING_VERSION = 1.15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -527,7 +545,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.0;
+				MARKETING_VERSION = 1.15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -552,7 +570,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.15.0;
+				MARKETING_VERSION = 1.15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.okankilic.wishcrumbs.ShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IntentPhrases</key>
+	<array>
+		<dict>
+			<key>IntentName</key>
+			<string>INAddTasksIntent</string>
+			<key>IntentExamples</key>
+			<array>
+				<string>Füge Milch kaufen zu Wishcrumbs hinzu</string>
+				<string>Füge Milch zu meiner Kaufen-Liste in Wishcrumbs hinzu</string>
+				<string>Füge Miete zu meiner Zahlen-Liste in Wishcrumbs hinzu</string>
+			</array>
+		</dict>
+		<dict>
+			<key>IntentName</key>
+			<string>INSetTaskAttributeIntent</string>
+			<key>IntentExamples</key>
+			<array>
+				<string>Markiere Milch kaufen in Wishcrumbs als erledigt</string>
+				<string>Markiere Mama anrufen in Wishcrumbs als erledigt</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

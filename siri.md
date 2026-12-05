@@ -66,6 +66,7 @@ There's no Start here: the Lists domain has no matching intent. Siri speaks its 
 - `ios/App/App/SiriInboxPlugin.swift`: the file-backed `SiriInbox` queue and the `SiriInbox` Capacitor plugin (`getPending`, `plansChanged`, `siriStatus`, `requestSiri`, `voiceCommand` event), registered in `MainViewController.swift`.
 - `ios/App/App/SiriListsHandler.swift`: SiriKit Lists handling (`INAddTasksIntent`, `INSetTaskAttributeIntent`), returned by `application(_:handlerFor:)` in `AppDelegate.swift`.
 - `ios/App/App/<lang>.lproj/InfoPlist.strings`: `NSSiriUsageDescription` in en, de, es and tr.
+- `ios/App/App/<lang>.lproj/AppIntentVocabulary.plist` (en, de, es, tr): example phrases for `INAddTasksIntent` and `INSetTaskAttributeIntent`. App Store Connect wants them for every language the app ships, or it warns with ITMS-90626. Keep them in step with the SiriKit table above, with every example naming Wishcrumbs.
 - `ios/App/App/Localizable.xcstrings`: intent titles, descriptions, parameter prompts, dialogs, verb and kind names (de, es, tr; English is the key).
 - `ios/App/App/de.lproj/AppShortcuts.strings` (and `es.lproj`, `tr.lproj`): the Siri phrases, one translation per English phrase. They're `.strings` files, not a string catalog, because `AppShortcuts.xcstrings` needs iOS 17 and the app targets iOS 15.
 - `src/services/siri.ts`: `onVoiceCommand` and `notifyPlansChanged` (inert unless running natively on iOS).
