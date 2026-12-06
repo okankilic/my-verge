@@ -2,31 +2,15 @@
 
 /* AddPlanIntent */
 "Add a plan to ${applicationName}" = "${applicationName} için plan ekle";
-"Add a plan in ${applicationName}" = "${applicationName} ile plan ekle";
-"Add to ${applicationName}" = "${applicationName} listesine ekle";
-"Add something to ${applicationName}" = "${applicationName} için bir şey ekle";
 "New plan in ${applicationName}" = "${applicationName} ile yeni plan";
-"New ${applicationName} plan" = "Yeni ${applicationName} planı";
-"Create a plan in ${applicationName}" = "${applicationName} ile plan oluştur";
-"${applicationName} add a plan" = "${applicationName} plan ekle";
 "Add a ${kind} to ${applicationName}" = "${applicationName} için yeni ${kind} ekle";
-"Add a ${kind} in ${applicationName}" = "${applicationName} ile yeni ${kind} ekle";
 "Add a plan to ${category} in ${applicationName}" = "${applicationName} ile ${category} planı ekle";
-"Add a ${category} plan in ${applicationName}" = "${applicationName} için ${category} planı ekle";
 
 /* StartPlanIntent */
 "Start a plan in ${applicationName}" = "${applicationName} ile plan başlat";
-"Start a plan with ${applicationName}" = "${applicationName} ile bir plana başla";
-"${applicationName} start a plan" = "${applicationName} plan başlat";
 "Start ${plan} in ${applicationName}" = "${applicationName} ile başlat: ${plan}";
-"Start ${plan} with ${applicationName}" = "${applicationName} ile şunu başlat: ${plan}";
-"Start ${plan} on ${applicationName}" = "${applicationName} ile şimdi başlat: ${plan}";
 
 /* FinishPlanIntent */
 "Mark a plan as done in ${applicationName}" = "${applicationName} ile planı bitir";
-"${applicationName} mark a plan as done" = "${applicationName} planı bitti olarak işaretle";
-"Finish a plan in ${applicationName}" = "${applicationName} ile bir planı bitir";
 "Mark ${plan} as done in ${applicationName}" = "${applicationName} ile bitti: ${plan}";
 "${plan} is done in ${applicationName}" = "${applicationName} ile ${plan} bitti";
-"I finished ${plan} in ${applicationName}" = "${applicationName} ile bitirdim: ${plan}";
-"Finish ${plan} in ${applicationName}" = "${applicationName} ile şunu bitir: ${plan}";

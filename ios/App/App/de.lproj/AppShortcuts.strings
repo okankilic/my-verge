@@ -2,31 +2,15 @@
 
 /* AddPlanIntent */
 "Add a plan to ${applicationName}" = "Plan zu ${applicationName} hinzufügen";
-"Add a plan in ${applicationName}" = "Plan in ${applicationName} hinzufügen";
-"Add to ${applicationName}" = "Zu ${applicationName} hinzufügen";
-"Add something to ${applicationName}" = "Etwas zu ${applicationName} hinzufügen";
 "New plan in ${applicationName}" = "Neuer Plan in ${applicationName}";
-"New ${applicationName} plan" = "Neuer ${applicationName} Plan";
-"Create a plan in ${applicationName}" = "Plan in ${applicationName} erstellen";
-"${applicationName} add a plan" = "${applicationName} Plan hinzufügen";
 "Add a ${kind} to ${applicationName}" = "${kind} zu ${applicationName} hinzufügen";
-"Add a ${kind} in ${applicationName}" = "${kind} in ${applicationName} hinzufügen";
 "Add a plan to ${category} in ${applicationName}" = "Plan zu ${category} in ${applicationName} hinzufügen";
-"Add a ${category} plan in ${applicationName}" = "${category} Plan in ${applicationName} hinzufügen";
 
 /* StartPlanIntent */
 "Start a plan in ${applicationName}" = "Plan in ${applicationName} starten";
-"Start a plan with ${applicationName}" = "Plan mit ${applicationName} starten";
-"${applicationName} start a plan" = "${applicationName} Plan starten";
 "Start ${plan} in ${applicationName}" = "${plan} in ${applicationName} starten";
-"Start ${plan} with ${applicationName}" = "${plan} mit ${applicationName} starten";
-"Start ${plan} on ${applicationName}" = "${plan} bei ${applicationName} starten";
 
 /* FinishPlanIntent */
 "Mark a plan as done in ${applicationName}" = "Plan in ${applicationName} erledigen";
-"${applicationName} mark a plan as done" = "${applicationName} Plan als erledigt markieren";
-"Finish a plan in ${applicationName}" = "Plan in ${applicationName} abschließen";
 "Mark ${plan} as done in ${applicationName}" = "${plan} in ${applicationName} erledigen";
 "${plan} is done in ${applicationName}" = "${plan} ist in ${applicationName} erledigt";
-"I finished ${plan} in ${applicationName}" = "Ich habe ${plan} in ${applicationName} erledigt";
-"Finish ${plan} in ${applicationName}" = "${plan} in ${applicationName} abschließen";

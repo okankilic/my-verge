@@ -2,8 +2,8 @@ import Foundation
 import AppIntents
 
 // Siri voice control: add, start and finish plans by voice. siri.md lists the phrases and explains the flow.
-// Every intent opens the app and hands a command to SiriInbox, so the web app (src/App.tsx) does the work
-// exactly as a tap would. Strings live in Localizable.xcstrings, phrases in <lang>.lproj/AppShortcuts.strings.
+// Every intent hands a command to SiriInbox, so the web app (src/App.tsx) does the work exactly as a tap would;
+// Start and Done open the app, Add saves without it. Strings live in Localizable.xcstrings, phrases in <lang>.lproj/AppShortcuts.strings.
 
 // MARK: - Reading plans
 
@@ -145,8 +145,9 @@ struct StartablePlans: DynamicOptionsProvider {
 @available(iOS 16.0, *)
 struct AddPlanIntent: AppIntent {
     static let title: LocalizedStringResource = "Add a plan"
-    static let description: IntentDescription? = IntentDescription("Opens a new plan in Wishcrumbs, ready for you to check and save.")
-    static let openAppWhenRun = true
+    static let description: IntentDescription? = IntentDescription("Adds a plan to your Trail in Wishcrumbs.")
+    // Saves without opening the app: the command waits in SiriInbox until the app next runs, like SiriKit's Add
+    static let openAppWhenRun = false
     // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
@@ -156,17 +157,22 @@ struct AddPlanIntent: AppIntent {
     @Parameter(title: "Category")
     var category: PlanVerb?
 
-    // Left out unless spoken, so the app starts the form on the verb's default kind (kindFor in src/data/categories.ts)
+    // Left out unless spoken, so the app saves on the verb's default kind (kindFor in src/data/categories.ts)
     @Parameter(title: "Kind")
     var kind: PlanKind?
 
     @MainActor
-    func perform() async throws -> some IntentResult {
-        var command = ["action": "add", "title": planTitle]
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let title = planTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        var command = ["action": "save", "title": title]
         if let kind { command["type"] = kind.rawValue }
         if let category { command["categoryId"] = category.rawValue }
         SiriInbox.push(command)
-        return .result()
+        // Routines, Pay and Remember need a reminder (REMINDER_DEFAULTS), so the app opens the form for them instead
+        if kind == .routine || category == .pay || category == .remember {
+            return .result(dialog: "\"\(title)\" is waiting in Wishcrumbs for its reminder.")
+        }
+        return .result(dialog: "Added \"\(title)\" to your Trail.")
     }
 }
 
@@ -193,10 +199,9 @@ struct StartPlanIntent: AppIntent {
         if current.isStarted {
             return .result(dialog: "It's already on Now.")
         }
-        // Mirrors the app's inline Start confirm
-        try await requestConfirmation(result: .result(dialog: "Start \"\(current.title)\"?"))
+        // No confirm: the reply names the plan, so a misheard one is easy to spot
         SiriInbox.push(["action": "start", "id": current.id])
-        return .result(dialog: "It's on Now. Enjoy!")
+        return .result(dialog: "\"\(current.title)\" is on Now. Enjoy!")
     }
 }
 
@@ -219,10 +224,9 @@ struct FinishPlanIntent: AppIntent {
         if current.status == "completed" {
             return .result(dialog: "It's already done.")
         }
-        // Mirrors the app's inline ✓ confirm
-        try await requestConfirmation(result: .result(dialog: "Mark \"\(current.title)\" as done?"))
+        // No confirm: the reply names the plan, so a misheard one is easy to spot
         SiriInbox.push(["action": "finish", "id": current.id])
-        return .result(dialog: "You did it!")
+        return .result(dialog: "\"\(current.title)\" is done. You did it!")
     }
 }
 
@@ -236,40 +240,24 @@ struct WishcrumbsShortcuts: AppShortcutsProvider {
             intent: AddPlanIntent(),
             phrases: [
                 "Add a plan to \(.applicationName)",
-                "Add a plan in \(.applicationName)",
-                "Add to \(.applicationName)",
-                "Add something to \(.applicationName)",
                 "New plan in \(.applicationName)",
-                "New \(.applicationName) plan",
-                "Create a plan in \(.applicationName)",
-                "\(.applicationName) add a plan",
                 "Add a \(\.$kind) to \(.applicationName)",
-                "Add a \(\.$kind) in \(.applicationName)",
                 "Add a plan to \(\.$category) in \(.applicationName)",
-                "Add a \(\.$category) plan in \(.applicationName)",
             ]
         )
         AppShortcut(
             intent: StartPlanIntent(),
             phrases: [
                 "Start a plan in \(.applicationName)",
-                "Start a plan with \(.applicationName)",
-                "\(.applicationName) start a plan",
                 "Start \(\.$plan) in \(.applicationName)",
-                "Start \(\.$plan) with \(.applicationName)",
-                "Start \(\.$plan) on \(.applicationName)",
             ]
         )
         AppShortcut(
             intent: FinishPlanIntent(),
             phrases: [
                 "Mark a plan as done in \(.applicationName)",
-                "\(.applicationName) mark a plan as done",
-                "Finish a plan in \(.applicationName)",
                 "Mark \(\.$plan) as done in \(.applicationName)",
                 "\(\.$plan) is done in \(.applicationName)",
-                "I finished \(\.$plan) in \(.applicationName)",
-                "Finish \(\.$plan) in \(.applicationName)",
             ]
         )
     }

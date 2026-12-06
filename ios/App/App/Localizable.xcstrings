@@ -1,6 +1,72 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "\"%@\" is done. You did it!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist erledigt. Geschafft!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» está hecho. ¡Lo lograste!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti: \"%@\". Başardın!"
+          }
+        }
+      }
+    },
+    "\"%@\" is on Now. Enjoy!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist jetzt bei Jetzt. Viel Freude!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ya está en Ahora. ¡Disfrútalo!"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi'de: \"%@\". Keyfini çıkar!"
+          }
+        }
+      }
+    },
+    "\"%@\" is waiting in Wishcrumbs for its reminder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wartet in Wishcrumbs – stell noch die Erinnerung ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» te espera en Wishcrumbs para ponerle un recordatorio."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wishcrumbs'ta hatırlatıcısını kurmanı bekliyor: \"%@\""
+          }
+        }
+      }
+    },
     "Add a plan": {
       "localizations": {
         "de": {
@@ -19,6 +85,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan ekle"
+          }
+        }
+      }
+    },
+    "Added \"%@\" to your Trail.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist jetzt auf deinem Pfad."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ya está en tu Sendero."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patika'na eklendi: \"%@\""
+          }
+        }
+      }
+    },
+    "Adds a plan to your Trail in Wishcrumbs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fügt in Wishcrumbs einen Plan zu deinem Pfad hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un plan a tu Sendero en Wishcrumbs."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wishcrumbs'ta Patika'na bir plan ekler."
           }
         }
       }
@@ -287,28 +397,6 @@
         }
       }
     },
-    "It's on Now. Enjoy!": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Er ist jetzt bei Jetzt. Viel Freude!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya está en Ahora. ¡Disfrútalo!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şimdi'de. Keyfini çıkar!"
-          }
-        }
-      }
-    },
     "Kind": {
       "localizations": {
         "de": {
@@ -397,28 +485,6 @@
         }
       }
     },
-    "Mark \"%@\" as done?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„%@“ als erledigt markieren?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Marcar «%@» como hecho?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"%@\" bitti olarak işaretlensin mi?"
-          }
-        }
-      }
-    },
     "Mark a plan as done": {
       "localizations": {
         "de": {
@@ -481,28 +547,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir planı Şimdi'ye taşır."
-          }
-        }
-      }
-    },
-    "Opens a new plan in Wishcrumbs, ready for you to check and save.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffnet einen neuen Plan in Wishcrumbs, bereit zum Prüfen und Speichern."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre un plan nuevo en Wishcrumbs, listo para que lo revises y lo guardes."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wishcrumbs'ta yeni bir plan açar; göz atıp kaydedebilirsin."
           }
         }
       }
@@ -635,28 +679,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Araştır"
-          }
-        }
-      }
-    },
-    "Start \"%@\"?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„%@“ starten?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Empezar «%@»?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\"%@\" başlasın mı?"
           }
         }
       }
@@ -855,28 +877,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spor yap"
-          }
-        }
-      }
-    },
-    "You did it!": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geschafft!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¡Lo lograste!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Başardın!"
           }
         }
       }

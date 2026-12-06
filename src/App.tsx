@@ -230,20 +230,9 @@ export default function App() {
     setIsFormOpen(true);
   }, [queuedDrafts, isFormOpen, isHydrated]);
 
-  // Siri (iOS): Add opens the form with a draft; Start and Finish wait for hydration, then run below
+  // Siri (iOS): Save, Start and Finish wait for hydration, then run below
   const [pendingVoice, setPendingVoice] = useState<VoiceCommand[]>([]);
-  useEffect(
-    () =>
-      onVoiceCommand((command) => {
-        if (command.action === 'add') {
-          const { title, categoryId, type } = command;
-          setQueuedDrafts((prev) => [...prev, { title, categoryId, type }]);
-        } else {
-          setPendingVoice((prev) => [...prev, command]);
-        }
-      }),
-    []
-  );
+  useEffect(() => onVoiceCommand((command) => setPendingVoice((prev) => [...prev, command])), []);
 
   // Persist categories
   useEffect(() => {
@@ -458,20 +447,20 @@ export default function App() {
     }
   };
 
-  // Siri already asked to confirm, so Save, Start and Finish run as soon as the journal is loaded
+  // Siri's commands run as soon as the journal is loaded, with no confirm (Siri's reply names the plan)
   useEffect(() => {
     if (!isHydrated || pendingVoice.length === 0) return;
     const [command, ...rest] = pendingVoice;
     setPendingVoice(rest);
-    if (command.action === 'add') return;
     if (command.action === 'save') {
-      // SiriKit saves without the form, so verbs that need a reminder (Pay, Remember) open the form instead
+      // Saved without the form, so plans that need a reminder (Pay, Remember, routines) open the form instead
+      const { title, type } = command;
       const categoryId = command.categoryId ?? 'do';
-      if (REMINDER_DEFAULTS[categoryId]) {
-        setQueuedDrafts((prev) => [...prev, { title: command.title, categoryId }]);
+      if (REMINDER_DEFAULTS[categoryId] || type === 'routine') {
+        setQueuedDrafts((prev) => [...prev, { title, categoryId, type }]);
       } else {
-        createItem({ title: command.title, categoryId });
-        notify(t('siri.added', { title: command.title }), 'success', {
+        createItem({ title, categoryId, type });
+        notify(t('siri.added', { title }), 'success', {
           action: { label: t('actions.open'), onAction: () => setCurrentTab('feed') },
         });
       }

@@ -2,11 +2,10 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { PLAN_TYPES, PlanType } from '../types';
 import { isNative } from './platform';
 
-// What Siri asked for. ios/App/App/SiriIntents.swift (App Intents) builds add, start and finish;
+// What Siri asked for. ios/App/App/SiriIntents.swift (App Intents) builds save, start and finish;
 // SiriListsHandler.swift (SiriKit Lists, no Shortcuts app needed) builds save and finish. siri.md lists the phrases
 export type VoiceCommand =
-  | { action: 'add'; title: string; categoryId?: string; type?: PlanType }
-  | { action: 'save'; title: string; categoryId?: string }
+  | { action: 'save'; title: string; categoryId?: string; type?: PlanType }
   | { action: 'start' | 'finish'; id: string };
 
 // Local native plugin: ios/App/App/SiriInboxPlugin.swift (iOS only; there's no Android side).
@@ -28,16 +27,13 @@ export const isSiriAvailable = () => isNative && Capacitor.getPlatform() === 'io
 const str = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
-// Keep only well-formed commands; a missing or unknown type is dropped so the form starts on the verb's default kind
+// Keep only well-formed commands; a missing or unknown type is dropped so the plan takes its verb's default kind
 function toCommand(raw: Record<string, unknown>): VoiceCommand | null {
   const action = raw.action;
-  if (action === 'add') {
-    const type = PLAN_TYPES.find((p) => p === raw.type);
-    return { action, title: str(raw.title) ?? '', categoryId: str(raw.categoryId), type };
-  }
   if (action === 'save') {
     const title = str(raw.title);
-    return title ? { action, title, categoryId: str(raw.categoryId) } : null;
+    const type = PLAN_TYPES.find((p) => p === raw.type);
+    return title ? { action, title, categoryId: str(raw.categoryId), type } : null;
   }
   if (action === 'start' || action === 'finish') {
     const id = str(raw.id);

@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.16.0 — 2026-12-06
+- Add plans by Siri without opening the app, and start or finish them without a confirm
+
 ## 1.15.1 — 2026-12-05
 - Add SiriKit example phrases in every language so App Store Connect stops warning ITMS-90626
 
