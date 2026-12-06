@@ -12,7 +12,7 @@ Say the phrase on its own; Siri asks for the title afterwards. A title can't be 
 | --- | --- | --- |
 | "Add a plan to Wishcrumbs", "New plan in Wishcrumbs" | "What's the plan?" | Siri says "Added "*plan*" to your Trail." without opening the app. Next time you open it, the plan is at the top of the Trail (verb Do, its default kind) with an "Added from Siri" toast |
 | "Add a task to Wishcrumbs", "Add a routine to Wishcrumbs" | "What's the plan?" | the same as Task or Routine. A routine needs a reminder, so Siri says ""*plan*" is waiting in Wishcrumbs for its reminder." and the New plan form opens next time, on Routine with its Daily reminder (or its verb's own default) |
-| "Add a plan to Read in Wishcrumbs" (any verb) | "What's the plan?" | the same, on that verb and its default kind (Call and Buy save as tasks). Pay and Remember need a reminder, so they open the form next time, with their Monthly and Yearly reminders |
+| "Add a plan to Read in Wishcrumbs" (any verb) | "What's the plan?" | the same, on that verb and its default kind (Call, Buy and Do save as tasks). Pay and Remember need a reminder, so they open the form next time, with their Monthly and Yearly reminders |
 | "Start a plan in Wishcrumbs", "Start *plan* in Wishcrumbs" | which plan (unstarted plans only) | starts it and says ""*plan*" is on Now. Enjoy!": switches to Now and highlights it |
 | "Mark a plan as done in Wishcrumbs", "Mark *plan* as done in Wishcrumbs", "*plan* is done in Wishcrumbs" | which plan | marks it done and says ""*plan*" is done. You did it!": confetti, chime, then the reflection sheet |
 
@@ -38,7 +38,7 @@ SiriKit's Lists domain is handled by Siri itself, so these should work even when
 
 | You say (English) | Then |
 | --- | --- |
-| "Add buy milk to Wishcrumbs" | the plan is saved at once (verb Do, type Plan, or the verb's default kind: Call and Buy save as tasks), with no form, and Siri confirms. Next time you open the app it's at the top of the Trail with an "Added from Siri" toast |
+| "Add buy milk to Wishcrumbs" | the plan is saved at once (verb Do, which saves as a task, or the verb's default kind: Call, Buy and Do save as tasks), with no form, and Siri confirms. Next time you open the app it's at the top of the Trail with an "Added from Siri" toast |
 | "Add milk to my Buy list in Wishcrumbs" | the same, on the verb the list names (its English or localized name, e.g. Kaufen); an unknown list name gives Do; a retired verb's list goes to the verb it merged into (Try to Have, Collect to Get, Workout to Do) |
 | "Add rent to my Pay list in Wishcrumbs" (Pay or Remember) | these verbs need a reminder, so nothing is saved; the New plan form opens with the title next time you open the app |
 | "Mark buy milk as completed in Wishcrumbs" | Siri finds active plans by title (exact first, then containing it) and asks which one when several match; next time you open the app it's marked done (confetti, chime, reflection sheet) |

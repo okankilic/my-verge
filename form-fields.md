@@ -15,7 +15,7 @@ Kind, Category and Title always come first, with a short hint about the verb und
 
 Plans from retired verbs move on load (`MERGED_VERBS`): Explore, Grow, Visit and See to Go; Try, Taste and Play to Have; Practice, Build, Write and Research to Learn; Collect to Get; Send to Give; Fix and Workout to Do. Make was retired into Learn once and is a verb again; plans moved then stay in Learn.
 
-A new plan also starts on its verb's kind (`KIND_DEFAULTS`): Pay and Remember as Routine, Call and Buy as Task, every other verb as Plan. Until you pick a kind, switching verbs switches the kind with it.
+A new plan also starts on its verb's kind (`KIND_DEFAULTS`): Pay and Remember as Routine, Call, Buy and Do as Task, every other verb as Plan. Until you pick a kind, switching verbs switches the kind with it.
 
 ## Rules
 

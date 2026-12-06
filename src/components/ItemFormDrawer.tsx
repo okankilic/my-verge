@@ -224,7 +224,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
     } else {
       // New item defaults
       // A draft (e.g. from Siri) may name its category and type; otherwise the tab's pick, then Go,
-      // and the verb's default kind (Pay and Remember start as routines, Call and Buy as tasks)
+      // and the verb's default kind (Pay and Remember start as routines, Call, Buy and Do as tasks)
       const draftCat = draft?.categoryId && categories.some((c) => c.id === draft.categoryId) ? draft.categoryId : undefined;
       const initialCat = draftCat ?? (defaultCategoryId && defaultCategoryId !== 'all' ? defaultCategoryId : 'go');
       const draftType = draft?.type && PLAN_TYPES.includes(draft.type) ? draft.type : undefined;

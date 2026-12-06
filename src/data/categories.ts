@@ -91,12 +91,13 @@ export const REMINDER_DEFAULTS: Record<string, Exclude<RecurrenceType, 'none'>> 
 };
 
 // The kind a new plan of this verb starts as, while the user hasn't picked one: Pay and Remember repeat,
-// Call and Buy are usually one-off tasks; every other verb starts as a Plan
+// Call, Buy and Do (chores and errands) are usually one-off tasks; every other verb starts as a Plan
 export const KIND_DEFAULTS: Record<string, PlanType> = {
   pay: 'routine',
   remember: 'routine',
   call: 'task',
   buy: 'task',
+  do: 'task',
 };
 
 export const kindFor = (categoryId: string | undefined): PlanType =>
